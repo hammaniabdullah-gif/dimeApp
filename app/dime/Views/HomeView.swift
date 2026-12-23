@@ -34,6 +34,27 @@ class OverallTransactionManager: ObservableObject {
     @Published var selected: Transaction?
 }
 
+/// Adds the expenses an AI wrote out as a list, from the clipboard.
+struct PasteFromAIButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            action()
+        } label: {
+            Label("Paste from AI", systemImage: "doc.on.clipboard")
+                .font(.app(.body, weight: .semibold))
+                .foregroundColor(Color.LightIcon)
+                .padding(.horizontal, 20)
+                .frame(height: 44)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .glassBackground(in: Capsule(), tint: Color.DarkBackground, fallback: Color.DarkBackground)
+    }
+}
+
 struct HomeView: View {
     @EnvironmentObject var appLockVM: AppLockViewModel
 
@@ -83,6 +104,7 @@ struct HomeView: View {
     @State private var tabBarTop: CGFloat?
 
     @State private var addTransaction = false
+    @State private var pastesFromAI = false
     @State private var usesVerticalBar = false
 
     // iPad and the unfolded Duo.
@@ -266,7 +288,16 @@ struct HomeView: View {
             }
 
             if !usesVerticalBar && largeScreen.sidebar == nil {
-                CustomTabBar(currentTab: $currentTab, topEdge: topEdge, bottomEdge: bottomEdge, addTransaction: $addTransaction, addButtonFrame: $addButtonFrame, hidesAddButton: showsReceiptCamera, scanReceipt: scanReceipt)
+                VStack(spacing: 4) {
+                    // On the log, above the tabs. The log leaves room for the whole stack, measured below.
+                    if currentTab == "Log" {
+                        PasteFromAIButton {
+                            pastesFromAI = true
+                        }
+                    }
+
+                    CustomTabBar(currentTab: $currentTab, topEdge: topEdge, bottomEdge: bottomEdge, addTransaction: $addTransaction, addButtonFrame: $addButtonFrame, hidesAddButton: showsReceiptCamera, scanReceipt: scanReceipt)
+                }
                     .id(appFont)
                     .background {
                         GeometryReader { proxy in
@@ -276,7 +307,7 @@ struct HomeView: View {
                                 .onChange(of: top) { updateTabBarTop($0) }
                         }
                     }
-                    .offset(y: tabBarManager.hideTab ? (70 + bottomEdge) : 0)
+                    .offset(y: tabBarManager.hideTab ? (130 + bottomEdge) : 0)
             }
         }
         .overlay {
@@ -309,6 +340,9 @@ struct HomeView: View {
             transactionManager.toEdit = nil
         }) { transaction in
             TransactionView(toEdit: transaction)
+        }
+        .diagnosedSheet("pasteFromAI", isPresented: $pastesFromAI) {
+            ImportDataView(pastesOnAppear: true)
         }
         .confettiCannon(counter: $counter, num: 50, openingAngle: Angle(degrees: 0), closingAngle: Angle(degrees: 360), radius: 200)
         .onAppear {

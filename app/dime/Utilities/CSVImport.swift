@@ -543,9 +543,93 @@ struct ImportCategoryKey: Hashable {
     let income: Bool?
 }
 
+struct SkippedImportRow: Equatable {
+    let text: String
+    let reason: ImportSkipReason
+}
+
+/// Text copied from an AI chat: a CSV, often in a Markdown code fence with sentences around it.
+enum AIPaste {
+    /// Where a pasted list opens: as far along as it can be read without asking.
+    enum Landing {
+        case columns, categories, review
+    }
+
+    /// The CSV on its own, or nil when the text holds none. Lines that could be an expense are kept even when they
+    /// can't be read, so the review names them instead of losing them.
+    static func csv(from text: String) -> String? {
+        let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+
+        guard let start = lines.firstIndex(where: isHeader) ?? lines.firstIndex(where: startsWithDate) else {
+            return nil
+        }
+
+        let columns = lines[start].filter { $0 == "," }.count
+        var kept: [String] = []
+        // A quoted note can run over several lines.
+        var inQuotes = false
+
+        for line in lines[start...] {
+            if !inQuotes {
+                if line.trimmingCharacters(in: .whitespaces).hasPrefix("```") {
+                    break
+                }
+
+                let commas = line.filter { $0 == "," }.count
+                let isProse = commas < columns && !line.contains { $0.isNumber }
+                if isProse {
+                    continue
+                }
+            }
+
+            kept.append(line)
+            if line.filter({ $0 == "\"" }).count % 2 == 1 {
+                inQuotes.toggle()
+            }
+        }
+
+        return kept.joined(separator: "\n")
+    }
+
+    /// Every date format that reads any of the dates, those reading the most first. One bad date in a short list
+    /// shouldn't stop the others from being read.
+    static func dateFormats(for samples: [String]) -> [String] {
+        ImportParsing.dateFormats(fitting: samples, threshold: 0.01)
+    }
+
+    static func landing(table: CSVTable, mapping: ColumnMapping, dateFormats: [String], result: ImportParseResult, categoryExists: (ImportCategoryKey) -> Bool) -> Landing {
+        let fields: [ImportField] = [.date, .amount, .note, .category, .type]
+        let namesCurrency = table.headers.contains { $0.lowercased().contains("currency") }
+        // Day-first and month-first dates can read the same; only a year-first one can't be mistaken.
+        let dateIsClear = dateFormats.count == 1 || dateFormats.first?.hasPrefix("yyyy") == true
+
+        guard fields.allSatisfy({ mapping[$0] != nil }), !namesCurrency || mapping[.currency] != nil, dateIsClear, !result.rows.isEmpty else {
+            return .columns
+        }
+
+        return result.categoryKeys.allSatisfy { $0.key.income != nil && categoryExists($0.key) } ? .review : .categories
+    }
+
+    private static func fields(_ line: String) -> [String] {
+        line.components(separatedBy: ",").map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " \"")).lowercased() }
+    }
+
+    private static func isHeader(_ line: String) -> Bool {
+        let names = fields(line)
+        return names.contains("date") && names.contains("amount")
+    }
+
+    private static func startsWithDate(_ line: String) -> Bool {
+        let values = fields(line)
+        return values.count > 1 && ImportParsing.looksLikeDate(values[0])
+    }
+}
+
 struct ImportParseResult {
     let rows: [ImportedRow]
     let skipped: [ImportSkipReason: Int]
+    /// The rows behind `skipped`, as they were written.
+    var skippedRows: [SkippedImportRow] = []
 
     var skippedCount: Int { skipped.values.reduce(0, +) }
 
@@ -560,20 +644,26 @@ struct ImportParseResult {
 
         var rows: [ImportedRow] = []
         var skipped: [ImportSkipReason: Int] = [:]
+        var skippedRows: [SkippedImportRow] = []
+
+        func skip(_ row: [String], _ reason: ImportSkipReason) {
+            skipped[reason, default: 0] += 1
+            skippedRows.append(SkippedImportRow(text: row.filter { !$0.isEmpty }.joined(separator: ", "), reason: reason))
+        }
 
         for (index, row) in table.rows.enumerated() {
             guard let date = ImportParsing.date(row[dateColumn], format: dateFormat) else {
-                skipped[.date, default: 0] += 1
+                skip(row, .date)
                 continue
             }
             guard let amount = amounts[index] else {
-                skipped[.amount, default: 0] += 1
+                skip(row, .amount)
                 continue
             }
             // A column of account or reference numbers can read as amounts far past what the number pad allows, and
             // past what Int can hold once turned into cents.
             guard amount.isFinite, Decimal(abs(amount)) < CalculatorExpression.maximumAmount else {
-                skipped[.tooLarge, default: 0] += 1
+                skip(row, .tooLarge)
                 continue
             }
             // Rows without a category are imported without one.
@@ -583,7 +673,7 @@ struct ImportParseResult {
             var currencyCode: String?
             if let currencyColumn = mapping[.currency], !row[currencyColumn].trimmingCharacters(in: .whitespaces).isEmpty {
                 guard let code = Currency.knownCode(row[currencyColumn]) else {
-                    skipped[.currency, default: 0] += 1
+                    skip(row, .currency)
                     continue
                 }
                 currencyCode = code
@@ -606,7 +696,7 @@ struct ImportParseResult {
             ))
         }
 
-        return ImportParseResult(rows: rows, skipped: skipped)
+        return ImportParseResult(rows: rows, skipped: skipped, skippedRows: skippedRows)
     }
 
     /// Rows that pair up into transfers. They take no category and are neither spending nor income.

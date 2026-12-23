@@ -32,8 +32,15 @@ private enum ImportCategoryChoice: Hashable {
 }
 
 struct ImportDataView: View {
+    /// Opened from Paste from AI: reads the clipboard straight away.
+    private let pastesOnAppear: Bool
+
     @Environment(\.dismiss) var dismiss
     @ObservedObject var dataController = DataController.shared
+
+    @State private var hasPasted = false
+    /// The list came from the clipboard, so the review shows every row.
+    @State private var isPasted = false
 
     @AppStorage("currency", store: UserDefaults.dime) var currency: String = Locale.current.currencyCode ?? "USD"
 
@@ -75,6 +82,10 @@ struct ImportDataView: View {
 
     private let stepAnimation = Animation.spring(response: 0.42, dampingFraction: 0.88)
 
+    init(pastesOnAppear: Bool = false) {
+        self.pastesOnAppear = pastesOnAppear
+    }
+
     var body: some View {
         ZStack {
             stepContent
@@ -107,6 +118,14 @@ struct ImportDataView: View {
                 load(url)
             case .failure:
                 toast("Couldn't Open File")
+            }
+        }
+        .onAppear {
+            guard pastesOnAppear, !hasPasted else { return }
+            hasPasted = true
+            // iOS may ask to allow the paste, which waits for an answer: let the sheet finish opening first.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                pasteFromClipboard()
             }
         }
         .diagnosedSheet("importSample", isPresented: $sharingSample) {
@@ -144,6 +163,29 @@ struct ImportDataView: View {
         switch step {
         case .start:
             VStack(spacing: 10) {
+                if #available(iOS 16.0, *) {
+                    HStack {
+                        Text("Paste from AI")
+                            .font(.app(.headline))
+                            .foregroundColor(Color.PrimaryText)
+
+                        Spacer()
+
+                        // The system's own button, which pastes without asking first.
+                        PasteButton(payloadType: String.self) { strings in
+                            DispatchQueue.main.async {
+                                loadPasted(strings.joined(separator: "\n"))
+                            }
+                        }
+                        .buttonBorderShape(.capsule)
+                    }
+                    .padding(.horizontal, 8)
+                } else {
+                    PrimaryImportButton(title: "Paste from AI") {
+                        pasteFromClipboard()
+                    }
+                }
+
                 PrimaryImportButton(title: "Choose CSV File") {
                     choosingFile = true
                 }
@@ -722,7 +764,13 @@ struct ImportDataView: View {
                 }
                 .settingsSectionRows()
 
-                if parsed.skippedCount > 0 {
+                if isPasted {
+                    pastedRows
+                }
+
+                if isPasted, !parsed.skippedRows.isEmpty {
+                    skippedPastedRows
+                } else if parsed.skippedCount > 0 {
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(ImportSkipReason.allCases.filter { (parsed.skipped[$0] ?? 0) > 0 }, id: \.self) { reason in
                             let count = parsed.skipped[reason] ?? 0
@@ -739,6 +787,73 @@ struct ImportDataView: View {
             .padding(.bottom, 20)
             .padding(.horizontal, .settingsPageInset)
         }
+    }
+
+    /// Every expense in a pasted list, so a misheard amount is seen before it's saved.
+    var pastedRows: some View {
+        LazyVStack(spacing: 0) {
+            ForEach(Array(parsed.rows.enumerated()), id: \.offset) { index, row in
+                if index > 0 {
+                    Divider()
+                }
+
+                pastedRow(row, isSkipped: skipDuplicates && duplicateRows.contains(index))
+            }
+        }
+        .settingsSectionRows()
+    }
+
+    func pastedRow(_ row: ImportedRow, isSkipped: Bool) -> some View {
+        let date = row.date.formatted(.dateTime.day().month(.abbreviated).hour().minute())
+        let isIncome = income(for: row)
+
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: row.note.isEmpty ? row.categoryName : row.note)
+                    .font(.app(.body, weight: .medium))
+                    .foregroundColor(Color.PrimaryText)
+
+                Text(verbatim: [row.categoryName, date].filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(.app(.footnote))
+                    .foregroundColor(Color.SubtitleText)
+
+                if isSkipped {
+                    Text("Already in Dime, will be skipped")
+                        .font(.app(.footnote))
+                        .foregroundColor(Color.SubtitleText)
+                }
+            }
+
+            Spacer(minLength: 8)
+
+            Text(verbatim: formatted(row.amount, income: isIncome, currencyCode: row.currencyCode))
+                .font(.app(.body, weight: .semibold))
+                .foregroundColor(isIncome ? Color.IncomeGreen : Color.PrimaryText)
+                .strikethrough(isSkipped)
+        }
+        .padding(.vertical, 8)
+        .importRowHeight()
+        .opacity(isSkipped ? 0.5 : 1)
+        .accessibilityElement(children: .combine)
+    }
+
+    var skippedPastedRows: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Couldn't read, will be skipped")
+                .font(.app(.body, weight: .medium))
+                .foregroundColor(Color.AlertRed)
+
+            ForEach(Array(parsed.skippedRows.enumerated()), id: \.offset) { _, row in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: row.text)
+                        .foregroundColor(Color.PrimaryText)
+                    Text(LocalizedStringKey(row.reason.description))
+                        .foregroundColor(Color.SubtitleText)
+                }
+                .font(.app(.footnote))
+            }
+        }
+        .padding(.horizontal, .settingsRowInset)
     }
 
     // MARK: - Finished
@@ -840,13 +955,36 @@ struct ImportDataView: View {
             return
         }
 
+        load(text: text, name: url.lastPathComponent, pasted: false)
+    }
+
+    func pasteFromClipboard() {
+        guard let text = UIPasteboard.general.string, !text.isEmpty else {
+            toast("Nothing to Paste")
+            return
+        }
+
+        loadPasted(text)
+    }
+
+    func loadPasted(_ text: String) {
+        guard let csv = AIPaste.csv(from: text) else {
+            toast("No Transactions Found")
+            return
+        }
+
+        load(text: csv, name: String(localized: "Clipboard"), pasted: true)
+    }
+
+    func load(text: String, name: String, pasted: Bool) {
         guard let table = CSVTable.parse(text) else {
             toast("No Transactions Found")
             return
         }
 
         self.table = table
-        fileName = url.lastPathComponent
+        isPasted = pasted
+        fileName = name
         mapping = ColumnMapping.detect(in: table)
         categories = dataController.getAllCategories(income: false) + dataController.getAllCategories(income: true)
         accounts = dataController.accounts()
@@ -858,7 +996,25 @@ struct ImportDataView: View {
         detectDateFormat()
         reparse()
 
-        advance(to: .columns)
+        guard pasted else {
+            advance(to: .columns)
+            return
+        }
+
+        let landing = AIPaste.landing(table: table, mapping: mapping, dateFormats: dateFormatOptions, result: parsed) { key in
+            if case .existing = choice(for: key) { return true }
+            return false
+        }
+
+        switch landing {
+        case .columns:
+            advance(to: .columns)
+        case .categories:
+            advance(to: .categories)
+        case .review:
+            findDuplicates()
+            advance(to: .review)
+        }
     }
 
     func columnsChanged(dateColumnChanged: Bool) {
@@ -875,7 +1031,8 @@ struct ImportDataView: View {
             dateFormat = ""
             return
         }
-        dateFormatOptions = ImportParsing.dateFormats(fitting: Array(table.column(column).prefix(200)))
+        let samples = Array(table.column(column).prefix(200))
+        dateFormatOptions = isPasted ? AIPaste.dateFormats(for: samples) : ImportParsing.dateFormats(fitting: samples)
         dateFormat = dateFormatOptions.first ?? ""
     }
 
@@ -1211,10 +1368,10 @@ struct ImportDataView: View {
         return (first ..< last).formatted(.interval.day().month(.abbreviated).year())
     }
 
-    func formatted(_ amount: Double, income: Bool?) -> String {
+    func formatted(_ amount: Double, income: Bool?, currencyCode: String? = nil) -> String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
-        formatter.currencyCode = currency
+        formatter.currencyCode = currencyCode ?? currency
         let text = formatter.string(from: NSNumber(value: amount)) ?? "\(amount)"
         switch income {
         case true?:
