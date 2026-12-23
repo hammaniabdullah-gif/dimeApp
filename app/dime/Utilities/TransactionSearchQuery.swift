@@ -38,7 +38,7 @@ struct TransactionSearchQuery {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
         calendar.locale = .current
-        let setting = UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.integer(forKey: "firstWeekday") ?? 0
+        let setting = UserDefaults.dime?.integer(forKey: "firstWeekday") ?? 0
         calendar.firstWeekday = (1 ... 7).contains(setting) ? setting : Calendar.current.firstWeekday
         calendar.minimumDaysInFirstWeek = 4
         return calendar
@@ -850,6 +850,6 @@ enum TransactionAmountSearch {
     }
 
     static func appCurrencyCode() -> String? {
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.string(forKey: "currency") ?? Locale.current.currencyCode
+        UserDefaults.dime?.string(forKey: "currency") ?? Locale.current.currencyCode
     }
 }

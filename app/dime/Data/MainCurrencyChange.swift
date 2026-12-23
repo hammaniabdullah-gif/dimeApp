@@ -146,7 +146,7 @@ final class MainCurrencyChangeManager: ObservableObject {
 
     private let dataController: DataController
     private let backupManager: BackupManager
-    private let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime")
+    private let defaults = UserDefaults.dime
     private let logger = Logger(subsystem: "com.rafaelsoh.dime", category: "MainCurrencyChange")
 
     init(dataController: DataController, backupManager: BackupManager) {
@@ -277,7 +277,6 @@ final class MainCurrencyChangeManager: ObservableObject {
 
     private func finish(_ plan: MainCurrencyChangePlan, changed: Int) {
         defaults?.set(plan.newCurrency, forKey: "currency")
-        NSUbiquitousKeyValueStore.default.set(plan.newCurrency, forKey: "currency")
 
         // After relabelling, the old code no longer means anything the user spends in.
         let recent = CurrencyPreferences.recentCurrencies(in: defaults).filter { plan.kind == .convert || $0 != plan.oldCurrency }

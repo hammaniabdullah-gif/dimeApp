@@ -11,25 +11,25 @@ import SwiftUI
 struct SettingsGoofyView: View {
   @Environment(\.presentationMode) var presentationMode: Binding<PresentationMode>
 
-  @AppStorage("confetti", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var confetti:
+  @AppStorage("confetti", store: UserDefaults.dime) var confetti:
     Bool = false
 
-  //    @AppStorage("chromatic", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var chromatic: Bool = false
+  //    @AppStorage("chromatic", store: UserDefaults.dime) var chromatic: Bool = false
 
-  @AppStorage("logViewLineGraph", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage("logViewLineGraph", store: UserDefaults.dime)
   var lineGraph: Bool = false
 
-  @AppStorage("budgetViewStyle", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage("budgetViewStyle", store: UserDefaults.dime)
   var budgetRows: Bool = false
 
-  @AppStorage("swapTimeLabel", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage("swapTimeLabel", store: UserDefaults.dime)
   var swapTimeLabel: Bool = false
 
   @AppStorage(
-    "showTransactionRecommendations", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+    "showTransactionRecommendations", store: UserDefaults.dime)
   var showRecommendations: Bool = false
 
-  @AppStorage(ReceiptScanner.enabledKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage(ReceiptScanner.enabledKey, store: UserDefaults.dime)
   var scanReceipts: Bool = false
 
   /// Read again on the way back from the Settings app, where Apple Intelligence is turned on.

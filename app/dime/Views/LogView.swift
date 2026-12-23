@@ -22,11 +22,11 @@ struct LogView: View {
     @ObservedObject private var receiptScanner = ReceiptScanner.shared
     @Environment(\.managedObjectContext) var moc
 
-    @AppStorage("showCents", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var showCents: Bool = true
+    @AppStorage("showCents", store: UserDefaults.dime) var showCents: Bool = true
 
     var topEdge: CGFloat
 
-    @AppStorage("currency", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var currency: String = Locale.current.currencyCode ?? "USD"
+    @AppStorage("currency", store: UserDefaults.dime) var currency: String = Locale.current.currencyCode ?? "USD"
 
     @State var addTransaction = false
 
@@ -45,7 +45,7 @@ struct LogView: View {
         filter != .all && filter != .recurring && filter != .upcoming
     }
 
-    @AppStorage("incomeTracking", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var incomeTracking: Bool = true
+    @AppStorage("incomeTracking", store: UserDefaults.dime) var incomeTracking: Bool = true
 
     func resetIncomeFilterIfNeeded() {
         if !incomeTracking && entryKind == .income {
@@ -57,7 +57,7 @@ struct LogView: View {
 
     // top bar
     @State var showMenu = false
-    @AppStorage("logTimeFrame", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var logTimeFrame = 2
+    @AppStorage("logTimeFrame", store: UserDefaults.dime) var logTimeFrame = 2
     let subtitleText = ["today", "this week", "this month", "this year"]
 
     // show filter menu
@@ -71,8 +71,8 @@ struct LogView: View {
     @State private var dateFrame = ChartTimeFrame.day
     @State private var dateStart: Date?
     @State private var customDates: ClosedRange<Date>?
-    @AppStorage("firstWeekday", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var firstWeekday = 0
-    @AppStorage("firstDayOfMonth", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var firstDayOfMonth = 1
+    @AppStorage("firstWeekday", store: UserDefaults.dime) private var firstWeekday = 0
+    @AppStorage("firstDayOfMonth", store: UserDefaults.dime) private var firstDayOfMonth = 1
 
     private static func dateBoundaryRequest(ascending: Bool) -> NSFetchRequest<Transaction> {
         let request: NSFetchRequest<Transaction> = Transaction.fetchRequest()
@@ -462,9 +462,9 @@ struct NumberView: AnimatableModifier {
     /// Off for a balance, which shows a minus sign when it's negative but no plus sign.
     var showsPlusSign = true
 
-    @AppStorage("showCents", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var showCents: Bool = true
+    @AppStorage("showCents", store: UserDefaults.dime) var showCents: Bool = true
 
-    @AppStorage("currency", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var currency: String = Locale.current.currencyCode ?? "USD"
+    @AppStorage("currency", store: UserDefaults.dime) var currency: String = Locale.current.currencyCode ?? "USD"
     var layout: CurrencyLayout {
         CurrencyLayout.of(currency)
     }
@@ -560,14 +560,14 @@ struct LogInsightsView: View {
     @State private var loadedKey: SummaryKey?
     /// For what the key doesn't cover: new exchange rates, a new day.
     @State private var refreshCount = 0
-    @AppStorage("currency", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var currency: String = Locale.current.currencyCode ?? "USD"
-    @AppStorage("firstWeekday", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var firstWeekday: Int = 0
-    @AppStorage("firstDayOfMonth", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var firstDayOfMonth: Int = 1
+    @AppStorage("currency", store: UserDefaults.dime) private var currency: String = Locale.current.currencyCode ?? "USD"
+    @AppStorage("firstWeekday", store: UserDefaults.dime) private var firstWeekday: Int = 0
+    @AppStorage("firstDayOfMonth", store: UserDefaults.dime) private var firstDayOfMonth: Int = 1
     let subtitleText = ["today", "this week", "this month", "this year", "all time"]
 
-    @AppStorage("logInsightsTimeFrame", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var timeframe = 2
-    @AppStorage("logInsightsType", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var insightsType = 1
-    @AppStorage("incomeTracking", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var incomeTracking: Bool = true
+    @AppStorage("logInsightsTimeFrame", store: UserDefaults.dime) var timeframe = 2
+    @AppStorage("logInsightsType", store: UserDefaults.dime) var insightsType = 1
+    @AppStorage("incomeTracking", store: UserDefaults.dime) var incomeTracking: Bool = true
 
     var displayType: Int {
         if showsBalances {
@@ -576,12 +576,12 @@ struct LogInsightsView: View {
         return incomeTracking ? insightsType : 3
     }
 
-    @AppStorage("logViewLineGraph", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var lineGraph: Bool = false
+    @AppStorage("logViewLineGraph", store: UserDefaults.dime) var lineGraph: Bool = false
 
     // Balances mode
     @FetchRequest(sortDescriptors: [SortDescriptor(\.order), SortDescriptor(\.dateCreated)]) private var accounts: FetchedResults<Account>
-    @AppStorage(MainAccount.nameKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var mainAccountName = ""
-    @AppStorage(MainAccount.symbolKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var mainAccountSymbol = ""
+    @AppStorage(MainAccount.nameKey, store: UserDefaults.dime) private var mainAccountName = ""
+    @AppStorage(MainAccount.symbolKey, store: UserDefaults.dime) private var mainAccountSymbol = ""
     @State private var balances = AccountBalancesSummary()
     /// `insightsType` for Balances mode, after Net Total (1), Total Income (2) and Total Spent (3).
     static let balancesType = 4
@@ -626,7 +626,7 @@ struct LogInsightsView: View {
     var range: Int {
         var calendar = Calendar(identifier: .gregorian)
 
-        calendar.firstWeekday = UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.integer(forKey: "firstWeekday") ?? 0
+        calendar.firstWeekday = UserDefaults.dime?.integer(forKey: "firstWeekday") ?? 0
         calendar.minimumDaysInFirstWeek = 4
 
         if timeframe == 3 {
@@ -1307,8 +1307,8 @@ struct TransactionsList: View {
     var dateFilter: LogDateFilter?
     var entryKind: EntryKind
 
-    @AppStorage("showUpcomingTransactions", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var showUpcoming: Bool = true
-    @AppStorage("showUpcomingTransactionsWhenUpcoming", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var showSoon: Bool = false
+    @AppStorage("showUpcomingTransactions", store: UserDefaults.dime) var showUpcoming: Bool = true
+    @AppStorage("showUpcomingTransactionsWhenUpcoming", store: UserDefaults.dime) var showSoon: Bool = false
 
     @ObservedObject var dataController = DataController.shared
 
@@ -1365,14 +1365,14 @@ struct ListView: View {
 
     @ObservedObject private var receiptScanner = ReceiptScanner.shared
 
-    @AppStorage("showCents", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var showCents: Bool = true
+    @AppStorage("showCents", store: UserDefaults.dime) var showCents: Bool = true
 
-    @AppStorage("currency", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var currency: String = Locale.current.currencyCode ?? "USD"
+    @AppStorage("currency", store: UserDefaults.dime) var currency: String = Locale.current.currencyCode ?? "USD"
     
-    @AppStorage("showExpenseOrIncomeSign", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+    @AppStorage("showExpenseOrIncomeSign", store: UserDefaults.dime)
     var showExpenseOrIncomeSign: Bool = true
 
-    @AppStorage("swapTimeLabel", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var swapTimeLabel: Bool = false
+    @AppStorage("swapTimeLabel", store: UserDefaults.dime) var swapTimeLabel: Bool = false
 
     /// How many days the list has built so far. It grows a page at a time as the end scrolls into view.
     @State private var dayLimit = ListView.daysPerPage
@@ -1592,14 +1592,14 @@ struct FutureListView: View {
         }
     }
 
-    @AppStorage("showCents", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var showCents: Bool = true
+    @AppStorage("showCents", store: UserDefaults.dime) var showCents: Bool = true
 
-    @AppStorage("currency", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var currency: String = Locale.current.currencyCode ?? "USD"
+    @AppStorage("currency", store: UserDefaults.dime) var currency: String = Locale.current.currencyCode ?? "USD"
     
-    @AppStorage("showExpenseOrIncomeSign", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+    @AppStorage("showExpenseOrIncomeSign", store: UserDefaults.dime)
     var showExpenseOrIncomeSign: Bool = true
 
-    @AppStorage("swapTimeLabel", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var swapTimeLabel: Bool = false
+    @AppStorage("swapTimeLabel", store: UserDefaults.dime) var swapTimeLabel: Bool = false
 
     var totalString: String {
         let numberFormatter = CachedFormatter.currency(currency, maximumFractionDigits: showCents ? 2 : 0)
@@ -2356,8 +2356,8 @@ struct AccountFilterView: View {
     @Binding var account: AccountChoice
     @ObservedObject var dataController = DataController.shared
     @FetchRequest(sortDescriptors: []) private var accounts: FetchedResults<Account>
-    @AppStorage(MainAccount.nameKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var mainAccountName = ""
-    @AppStorage(MainAccount.symbolKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var mainAccountSymbol = ""
+    @AppStorage(MainAccount.nameKey, store: UserDefaults.dime) private var mainAccountName = ""
+    @AppStorage(MainAccount.symbolKey, store: UserDefaults.dime) private var mainAccountSymbol = ""
     @State private var showPicker = false
 
     var body: some View {
@@ -2428,13 +2428,13 @@ struct FilteredDateView: View {
 
     var date: Date
 
-    @AppStorage("currency", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var currency: String = Locale.current.currencyCode ?? "USD"
+    @AppStorage("currency", store: UserDefaults.dime) var currency: String = Locale.current.currencyCode ?? "USD"
 
-    @AppStorage("swapTimeLabel", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var swapTimeLabel: Bool = false
+    @AppStorage("swapTimeLabel", store: UserDefaults.dime) var swapTimeLabel: Bool = false
 
-    @AppStorage("showCents", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var showCents: Bool = true
+    @AppStorage("showCents", store: UserDefaults.dime) var showCents: Bool = true
     
-    @AppStorage("showExpenseOrIncomeSign", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+    @AppStorage("showExpenseOrIncomeSign", store: UserDefaults.dime)
     var showExpenseOrIncomeSign: Bool = true
 
     /// Each transfer once.
@@ -2472,7 +2472,7 @@ struct FilteredDateView: View {
 struct CategoryStepperView: View {
     @Binding var categoryFilter: CategorySlice?
     @ObservedObject var dataController = DataController.shared
-    @AppStorage("incomeTracking", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var incomeTracking: Bool = true
+    @AppStorage("incomeTracking", store: UserDefaults.dime) var incomeTracking: Bool = true
     @State var income = false
     @State var showPicker = false
 

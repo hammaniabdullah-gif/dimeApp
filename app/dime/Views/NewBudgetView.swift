@@ -37,9 +37,9 @@ struct BrandNewBudgetView: View {
     @ObservedObject var dataController = DataController.shared
     @Environment(\.dismiss) var dismiss
 
-    @AppStorage("currency", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var currency: String = Locale.current.currencyCode ?? "USD"
-    @AppStorage("numberEntryType", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var numberEntryType: Int = 1
-    @AppStorage("keyboard", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var savedKeyboardHeight: Double = .init(UIScreen.main.bounds.height / 2.5)
+    @AppStorage("currency", store: UserDefaults.dime) var currency: String = Locale.current.currencyCode ?? "USD"
+    @AppStorage("numberEntryType", store: UserDefaults.dime) var numberEntryType: Int = 1
+    @AppStorage("keyboard", store: UserDefaults.dime) var savedKeyboardHeight: Double = .init(UIScreen.main.bounds.height / 2.5)
 
     let overallBudgetCreated: Bool
     let toEditBudget: Budget?
@@ -68,7 +68,7 @@ struct BrandNewBudgetView: View {
     /// Which accounts the budget counts. Only offered once there's an account besides Main.
     @State private var accountScope: AccountScope
     @FetchRequest(sortDescriptors: [SortDescriptor(\.order), SortDescriptor(\.dateCreated)], predicate: Account.budgetablePredicate) private var accounts: FetchedResults<Account>
-    @AppStorage(MainAccount.nameKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var mainAccountName = ""
+    @AppStorage(MainAccount.nameKey, store: UserDefaults.dime) private var mainAccountName = ""
 
     @State private var errorTokens: Set<BudgetSentenceToken> = []
     @State private var shake = false
@@ -658,7 +658,7 @@ struct BrandNewBudgetView: View {
     }
 
     var orderedWeekdays: [Int] {
-        let setting = UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.integer(forKey: "firstWeekday") ?? 0
+        let setting = UserDefaults.dime?.integer(forKey: "firstWeekday") ?? 0
         let first = (1 ... 7).contains(setting) ? setting : Calendar.current.firstWeekday
         return (0 ..< 7).map { (first - 1 + $0) % 7 + 1 }
     }
@@ -1131,7 +1131,7 @@ struct BrandNewBudgetView: View {
         self.toEditBudget = toEditBudget
         self.toEditMainBudget = toEditMainBudget
 
-        let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime")
+        let defaults = UserDefaults.dime
         let firstWeekday = defaults?.integer(forKey: "firstWeekday") ?? 0
         let firstDayOfMonth = defaults?.integer(forKey: "firstDayOfMonth") ?? 0
         let numberEntryType = defaults?.object(forKey: "numberEntryType") as? Int ?? 1
@@ -1428,8 +1428,8 @@ private struct BudgetAccountGrid: View {
     @ObservedObject var dataController = DataController.shared
     @FetchRequest(sortDescriptors: [SortDescriptor(\.order), SortDescriptor(\.dateCreated)], predicate: Account.budgetablePredicate) private var accounts: FetchedResults<Account>
     // Read so renaming Main, or changing its icon, redraws its tile.
-    @AppStorage(MainAccount.nameKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var mainName = ""
-    @AppStorage(MainAccount.symbolKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var mainSymbol = ""
+    @AppStorage(MainAccount.nameKey, store: UserDefaults.dime) private var mainName = ""
+    @AppStorage(MainAccount.symbolKey, store: UserDefaults.dime) private var mainSymbol = ""
 
     @State private var showNewAccount = false
 

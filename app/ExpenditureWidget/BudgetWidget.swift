@@ -374,7 +374,7 @@ enum WidgetPrivacy {
     static let key = "widgetsHideAmountsWhenLocked"
 
     static var hidesAmounts: Bool {
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.object(forKey: key) as? Bool ?? true
+        UserDefaults.dime?.object(forKey: key) as? Bool ?? true
     }
 }
 

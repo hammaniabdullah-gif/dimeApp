@@ -89,7 +89,7 @@ final class KeyboardHeightCache {
     /// Where the keyboard is or is heading, in screen coordinates. Off screen or `.null` while hidden.
     private(set) var screenFrame: CGRect = .null
 
-    private static let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime")
+    private static let defaults = UserDefaults.dime
 
     /// The key window's size. It differs between the Duo's cover screen and its main screen, and between orientations.
     static var windowSize: CGSize? {
@@ -144,7 +144,7 @@ final class KeyboardHeightCache {
         observer = NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { notification in
             let height = notification.keyboardHeight
             if height > 200 {
-                UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.set(Double(height - 20), forKey: "keyboard")
+                UserDefaults.dime?.set(Double(height - 20), forKey: "keyboard")
             }
         }
 
@@ -155,7 +155,7 @@ final class KeyboardHeightCache {
 }
 
 struct KeyboardAwareModifier: ViewModifier {
-    @AppStorage("keyboard", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var savedKeyboardHeight: Double = .init(UIScreen.main.bounds.height / 2.5)
+    @AppStorage("keyboard", store: UserDefaults.dime) var savedKeyboardHeight: Double = .init(UIScreen.main.bounds.height / 2.5)
     var showToolbar: Bool
 
     /// The height in use, and the window size it was read for. It's read when the pad appears and kept, so nothing on the

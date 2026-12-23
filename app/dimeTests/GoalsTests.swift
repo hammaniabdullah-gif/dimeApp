@@ -25,7 +25,7 @@ final class GoalsTests: XCTestCase {
     }
 
     override func setUpWithError() throws {
-        mainCurrency = CurrencyConverter.mainCurrency(in: UserDefaults(suiteName: CurrencyConverter.appGroup))
+        mainCurrency = CurrencyConverter.mainCurrency(in: UserDefaults.dime)
     }
 
     override func tearDownWithError() throws {
@@ -800,7 +800,7 @@ final class GoalsTests: XCTestCase {
 
     /// The ids remembered as "left without a category". Interest on a payment is marked before the save.
     private var keptUncategorisedCount: Int {
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.stringArray(forKey: "autoCategoriseKeptUncategorised")?.count ?? 0
+        UserDefaults.dime?.stringArray(forKey: "autoCategoriseKeptUncategorised")?.count ?? 0
     }
 
     /// Another writer changes the account. With automatic merging off and the strict merge policy, the next save

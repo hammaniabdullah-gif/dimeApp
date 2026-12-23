@@ -19,7 +19,7 @@ final class AccountsTests: XCTestCase {
     }
 
     override func setUpWithError() throws {
-        mainCurrency = CurrencyConverter.mainCurrency(in: UserDefaults(suiteName: CurrencyConverter.appGroup))
+        mainCurrency = CurrencyConverter.mainCurrency(in: UserDefaults.dime)
     }
 
     override func tearDownWithError() throws {
@@ -372,7 +372,7 @@ final class AccountsTests: XCTestCase {
     }
 
     func testDeletingAnAccountNeverCountsAsABulkDeletion() throws {
-        let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime")
+        let defaults = UserDefaults.dime
         let previous = defaults?.object(forKey: DataController.lastBulkDeletionKey)
         defer { defaults?.set(previous, forKey: DataController.lastBulkDeletionKey) }
         defaults?.removeObject(forKey: DataController.lastBulkDeletionKey)

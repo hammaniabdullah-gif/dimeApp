@@ -80,7 +80,7 @@ final class ReorderState: ObservableObject {
 /// An order cards were dragged into, kept on this device only, outside the store: it isn't synced or backed up.
 /// Cards it doesn't know yet, like new ones, come after those it does, in the order they'd have otherwise.
 enum LocalOrder {
-    private static let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime")
+    private static let defaults = UserDefaults.dime
 
     private static func storageKey(_ list: String) -> String {
         "localOrder.\(list)"

@@ -129,7 +129,7 @@ final class BudgetRolloverTests: XCTestCase {
             try? context.save()
         }
 
-        let mainCurrency = CurrencyConverter.mainCurrency(in: UserDefaults(suiteName: CurrencyConverter.appGroup))
+        let mainCurrency = CurrencyConverter.mainCurrency(in: UserDefaults.dime)
         let category = dime.Category(context: context)
         category.id = UUID()
         category.name = "Rollover"

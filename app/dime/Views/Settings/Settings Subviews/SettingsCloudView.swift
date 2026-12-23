@@ -11,7 +11,7 @@ import SwiftUI
 struct SettingsCloudView: View {
   @Environment(\.presentationMode) var presentationMode: Binding<PresentationMode>
   @ObservedObject var dataController = DataController.shared
-  @AppStorage(DataController.iCloudSyncEnabledKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage(DataController.iCloudSyncEnabledKey, store: UserDefaults.dime)
   private var iCloudStorage: Bool = true
   @Namespace var animation
 

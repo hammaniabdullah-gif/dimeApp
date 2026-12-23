@@ -16,7 +16,7 @@ import WidgetKit
 struct SettingsView: View {
   @Environment(\.dynamicTypeSize) var dynamicTypeSize
 
-  @AppStorage("colourScheme", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage("colourScheme", store: UserDefaults.dime)
   var colourScheme: Int = 0
   var colourSchemeString: String {
     if colourScheme == 1 {
@@ -28,10 +28,10 @@ struct SettingsView: View {
     }
   }
 
-  @AppStorage(AppFont.storageKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage(AppFont.storageKey, store: UserDefaults.dime)
   var appFont: Int = 0
 
-  @AppStorage("activeIcon", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage("activeIcon", store: UserDefaults.dime)
   var activeIcon: String = "AppIcon"
   var appIconString: String {
     if activeIcon == "AppIcon1" {
@@ -45,15 +45,15 @@ struct SettingsView: View {
     }
   }
 
-  @AppStorage("firstWeekday", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage("firstWeekday", store: UserDefaults.dime)
   var firstWeekday: Int = 1
   var firstWeekdayString: String {
     dimeWeekdaySymbol(firstWeekday)
   }
 
-  @AppStorage("showNotifications", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage("showNotifications", store: UserDefaults.dime)
   var showNotifications: Bool = false
-  @AppStorage("notificationOption", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage("notificationOption", store: UserDefaults.dime)
   var option: Int = 1
   var authenticationString: String {
     appLockVM.isAppLockEnabled ? appLockVM.gracePeriod.title : String(localized: "Off")
@@ -76,26 +76,12 @@ struct SettingsView: View {
   @EnvironmentObject var appLockVM: AppLockViewModel
   @Namespace var animation
 
-  @AppStorage(DataController.iCloudSyncEnabledKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
-  var iCloudSync: Bool = true
-  @ObservedObject private var syncStatus = DataController.shared.syncStatus
-
-  var iCloudString: String {
-    if !iCloudSync {
-      return String(localized: "Off")
-    } else if case .problem = syncStatus.summary {
-      return String(localized: "Not Syncing")
-    } else {
-      return String(localized: "On")
-    }
-  }
-
   @Environment(\.openURL) var openURL
   let supportEmail = SupportEmail(toAddress: "rafasohhh@gmail.com", subject: "Support Email")
   let featureRequestEmail = SupportEmail(
     toAddress: "rafasohhh@gmail.com", subject: "Feature Request")
 
-  @AppStorage("numberEntryType", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage("numberEntryType", store: UserDefaults.dime)
   var numberEntryType: Int = 2
 
   var numberEntryString: String {
@@ -106,32 +92,32 @@ struct SettingsView: View {
     }
   }
 
-  @AppStorage("showCents", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage("showCents", store: UserDefaults.dime)
   var showCents: Bool = true
 
   /// Shows a button beside the amount that brings up + − × ÷ above the number pad.
-  @AppStorage("showCalculator", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage("showCalculator", store: UserDefaults.dime)
   var showCalculator: Bool = false
 
-  @AppStorage(AutoCategoryQueue.enabledKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage(AutoCategoryQueue.enabledKey, store: UserDefaults.dime)
   private var autoCategorise = false
 
   @State private var autoCategoryAvailability = AutoCategorizer.availability
 
-  @AppStorage("animated", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var animated:
+  @AppStorage("animated", store: UserDefaults.dime) var animated:
     Bool = true
 
-  @AppStorage("currency", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var currency:
+  @AppStorage("currency", store: UserDefaults.dime) var currency:
     String = Locale.current.currencyCode ?? "USD"
 
-  @AppStorage("incomeTracking", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage("incomeTracking", store: UserDefaults.dime)
   var incomeTracking: Bool = true
     
-  @AppStorage("showExpenseOrIncomeSign", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage("showExpenseOrIncomeSign", store: UserDefaults.dime)
   var showExpenseOrIncomeSign: Bool = true
 
   @AppStorage(
-    "showUpcomingTransactions", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+    "showUpcomingTransactions", store: UserDefaults.dime)
   var showUpcoming: Bool = true
 
   var upcomingString: String {
@@ -142,7 +128,7 @@ struct SettingsView: View {
     }
   }
 
-    @AppStorage("haptics", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+    @AppStorage("haptics", store: UserDefaults.dime)
     var hapticType: Int = 1
 
     var hapticString: String {
@@ -346,7 +332,7 @@ struct SettingsView: View {
                   incomeTracking.toggle()
 
                   if !incomeTracking {
-                    let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime")!
+                    let defaults = UserDefaults.dime!
                     defaults.set(false, forKey: "insightsViewIncomeFiltering")
                     // The log header's choice is kept: it shows Total Spent while income tracking is off
                     // (`LogInsightsView.displayType`) and goes back to Net Total or Total Income when it's on again.
@@ -459,12 +445,6 @@ struct SettingsView: View {
 
               pageLink(.quickAdd) {
                 SettingsRowView(systemImage: "bolt.fill", title: "Quick Add", colour: 115)
-              }
-
-              pageLink(.cloud) {
-                SettingsRowView(
-                  systemImage: "icloud.fill", title: "iCloud Sync", colour: 111,
-                  optionalText: iCloudString)
               }
 
               pageLink(.backups) {

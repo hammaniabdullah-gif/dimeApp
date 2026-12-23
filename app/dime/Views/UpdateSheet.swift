@@ -93,7 +93,7 @@ enum WhatsNew {
 
     private static let lastSeenKey = "whatsNewLastSeenRelease"
     private static var defaults: UserDefaults {
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime") ?? .standard
+        UserDefaults.dime ?? .standard
     }
 
     /// Releases newer than the last sheet shown. Versions before 3.0 recorded no release, so anyone updating from

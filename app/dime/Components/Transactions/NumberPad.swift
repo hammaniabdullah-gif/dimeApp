@@ -54,8 +54,8 @@ struct NumberPad: View {
     /// The = key on the operator row.
     var equals: () -> Void = {}
 
-    @AppStorage("numberEntryType", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var numberEntryType: Int = 1
-    @AppStorage("haptics", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+    @AppStorage("numberEntryType", store: UserDefaults.dime) var numberEntryType: Int = 1
+    @AppStorage("haptics", store: UserDefaults.dime)
         var hapticType: Int = 1
 
     var numPadNumbers = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
@@ -230,7 +230,7 @@ struct CalculatorOperatorRow: View {
     /// The = key, which puts the total in place of the sum, or says why it can't.
     var equals: () -> Void
 
-    @AppStorage("haptics", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+    @AppStorage("haptics", store: UserDefaults.dime)
     var hapticType: Int = 1
 
     static let height: CGFloat = 44
@@ -402,7 +402,7 @@ struct NumberPadTextView: View {
 //        return splitDouble(price)
 //    }
 
-    @AppStorage("numberEntryType", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var numberEntryType: Int = 1
+    @AppStorage("numberEntryType", store: UserDefaults.dime) var numberEntryType: Int = 1
 
     public var amount: String {
         AmountEntry.display(price, entryType: numberEntryType, isEditingDecimal: isEditingDecimal, assigned: decimalValuesAssigned.count, fractionDigits: fractionDigits)

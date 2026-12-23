@@ -18,7 +18,7 @@ struct CategoryView: View {
     var mode: CategoryViewMode
 //    @Environment(\.colorScheme) var colorScheme
     @State var income = false
-    @AppStorage("incomeTracking", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var incomeTracking: Bool = true
+    @AppStorage("incomeTracking", store: UserDefaults.dime) var incomeTracking: Bool = true
 
     @State var newCategory = false
 
@@ -95,7 +95,7 @@ struct CategoryListView: View {
     @Environment(\.managedObjectContext) var moc
     @ObservedObject var dataController = DataController.shared
 
-    @AppStorage("categorySuggestions", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var showSuggestions: Bool = true
+    @AppStorage("categorySuggestions", store: UserDefaults.dime) var showSuggestions: Bool = true
     @State var suggestionsToast = false
 
     @FetchRequest private var categories: FetchedResults<Category>
@@ -419,7 +419,7 @@ struct NewCategoryAlert: View {
     let budgetMode: Bool
     let bottomSpacers: Bool
 
-    @AppStorage("incomeTracking", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var incomeTracking: Bool = true
+    @AppStorage("incomeTracking", store: UserDefaults.dime) var incomeTracking: Bool = true
 
     @Environment(\.dismiss) var dismiss
     @Environment(\.managedObjectContext) var moc
@@ -1150,7 +1150,7 @@ struct SuggestedCategoriesView: View {
     let income: Bool
     @FetchRequest private var categories: FetchedResults<Category>
 
-    @AppStorage("categorySuggestions", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var showSuggestions: Bool = true
+    @AppStorage("categorySuggestions", store: UserDefaults.dime) var showSuggestions: Bool = true
 
     @Environment(\.managedObjectContext) var moc
     @ObservedObject var dataController = DataController.shared

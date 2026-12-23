@@ -16,7 +16,7 @@ final class MoneySummingEquivalenceTests: XCTestCase {
 
     override func setUpWithError() throws {
         let context = dataController.container.viewContext
-        let mainCurrency = CurrencyConverter.mainCurrency(in: UserDefaults(suiteName: CurrencyConverter.appGroup))
+        let mainCurrency = CurrencyConverter.mainCurrency(in: UserDefaults.dime)
         let amounts = [0.1, 0.2, 0.3, 1_234_567.89, 4.5, 1e-7, 99_999_999.99, 19.99, 0.07, 3]
 
         category = Category(context: context)
@@ -617,7 +617,7 @@ private extension DataController {
             // calendar initialization
             var calendar = Calendar(identifier: .gregorian)
 
-            calendar.firstWeekday = UserDefaults(suiteName: "group.com.rafaelsoh.dime")!.integer(forKey: "firstWeekday")
+            calendar.firstWeekday = UserDefaults.dime!.integer(forKey: "firstWeekday")
             calendar.minimumDaysInFirstWeek = 4
 
             var dictionary = [Date: Double]()

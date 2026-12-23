@@ -334,8 +334,8 @@ struct TransactionDetailPage: View {
     @ObservedObject var transaction: Transaction
     @EnvironmentObject var transactionManager: OverallTransactionManager
 
-    @AppStorage("showCents", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var showCents: Bool = true
-    @AppStorage("currency", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var currency: String = Locale.current.currencyCode ?? "USD"
+    @AppStorage("showCents", store: UserDefaults.dime) private var showCents: Bool = true
+    @AppStorage("currency", store: UserDefaults.dime) private var currency: String = Locale.current.currencyCode ?? "USD"
 
     private var isFuture: Bool {
         transaction.wrappedDate > Date.now

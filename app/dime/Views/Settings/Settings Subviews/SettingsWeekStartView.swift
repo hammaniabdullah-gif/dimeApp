@@ -10,9 +10,9 @@ import SwiftUI
 import WidgetKit
 
 struct SettingsWeekStartView: View {
-  @AppStorage("firstWeekday", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage("firstWeekday", store: UserDefaults.dime)
   var firstWeekday: Int = 1
-  @AppStorage("firstDayOfMonth", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage("firstDayOfMonth", store: UserDefaults.dime)
   var firstDayOfMonth: Int = 1
   @Environment(\.presentationMode) var presentationMode: Binding<PresentationMode>
 

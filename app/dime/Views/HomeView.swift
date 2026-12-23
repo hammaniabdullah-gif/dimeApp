@@ -60,10 +60,10 @@ struct HomeView: View {
     }
     #endif
 
-    @AppStorage("firstWeekday", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var firstWeekday: Int = 1
-    @AppStorage("firstDayOfMonth", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var firstDayOfMonth: Int = 1
+    @AppStorage("firstWeekday", store: UserDefaults.dime) var firstWeekday: Int = 1
+    @AppStorage("firstDayOfMonth", store: UserDefaults.dime) var firstDayOfMonth: Int = 1
 
-    @AppStorage(AppFont.storageKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var appFont: Int = 0
+    @AppStorage(AppFont.storageKey, store: UserDefaults.dime) var appFont: Int = 0
 
     // Tabs cache date ranges in @State, so rebuild them when the time frame settings change.
     var timeFrameID: String {
@@ -211,7 +211,7 @@ struct HomeView: View {
     }
 
     private func showPlan(_ section: PlanSection) {
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.set(section.rawValue, forKey: "planSection")
+        UserDefaults.dime?.set(section.rawValue, forKey: "planSection")
         currentTab = "Budget"
     }
 

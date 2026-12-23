@@ -155,8 +155,8 @@ private struct QuickAddTile: View {
 
   let template: TemplateTransaction
 
-  @AppStorage("currency", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var currency: String = Locale.current.currencyCode ?? "USD"
-  @AppStorage("showCents", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var showCents: Bool = true
+  @AppStorage("currency", store: UserDefaults.dime) private var currency: String = Locale.current.currencyCode ?? "USD"
+  @AppStorage("showCents", store: UserDefaults.dime) private var showCents: Bool = true
 
   init(template: TemplateTransaction) {
     self.template = template
@@ -214,8 +214,8 @@ private struct QuickAddRow: View {
   let currencyCode: String?
   let accessory: String
 
-  @AppStorage("currency", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var currency: String = Locale.current.currencyCode ?? "USD"
-  @AppStorage("showCents", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var showCents: Bool = true
+  @AppStorage("currency", store: UserDefaults.dime) private var currency: String = Locale.current.currencyCode ?? "USD"
+  @AppStorage("showCents", store: UserDefaults.dime) private var showCents: Bool = true
 
   init(title: String, category: Category?, income: Bool, amount: Double, currencyCode: String?, accessory: String = "chevron.forward") {
     self.title = title

@@ -130,7 +130,7 @@ class SceneDelegate: NSObject, UIWindowSceneDelegate {
         // Making it visible leaves the main window and its editor state in place.
         if appLockWindow == nil {
             let window = UIWindow(windowScene: windowScene)
-            let colourScheme = UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.integer(forKey: "colourScheme")
+            let colourScheme = UserDefaults.dime?.integer(forKey: "colourScheme")
             window.overrideUserInterfaceStyle = colourScheme == 1 ? .light : colourScheme == 2 ? .dark : .unspecified
             window.windowLevel = .alert
             window.backgroundColor = UIColor(named: "PrimaryBackground") ?? .systemBackground

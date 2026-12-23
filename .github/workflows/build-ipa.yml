@@ -1,0 +1,111 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PROJECT: app/dime.xcodeproj
+  SCHEME: dime
+
+jobs:
+  ipa:
+    name: Build IPA
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - name: Build
+        run: |
+          status=0
+          xcodebuild build \
+            -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO > xcodebuild.log 2>&1 || status=$?
+          grep -E "error:|\*\* BUILD" xcodebuild.log | sort -u || true
+          if [ "$status" -ne 0 ]; then tail -60 xcodebuild.log; fi
+          exit "$status"
+
+      - name: Package and check
+        run: |
+          set -euo pipefail
+          APP=build/Build/Products/Release-iphoneos/dime.app
+          test -d "$APP"
+          test "$(plutil -extract CFBundleIdentifier raw "$APP/Info.plist")" = com.hammani.dimevoice
+          test "$(plutil -extract CFBundleDisplayName raw "$APP/Info.plist")" = "Dime Voice"
+          for extra in PlugIns Extensions Watch; do
+            if [ -e "$APP/$extra" ]; then echo "error: $extra is in the app"; exit 1; fi
+          done
+          if grep -rqa "ingest.us.sentry.io" "$APP"; then echo "error: Sentry address is in the app"; exit 1; fi
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry DimeVoice.ipa Payload
+          ls -lh DimeVoice.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DimeVoice-ipa
+          path: DimeVoice.ipa
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: build-log
+          path: xcodebuild.log
+          if-no-files-found: ignore
+
+  tests:
+    name: Unit tests
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+
+      - name: Test
+        run: |
+          UDID=$(xcrun simctl list devices available --json | python3 -c '
+          import json, re, sys
+          data = json.load(sys.stdin)["devices"]
+          def version(key):
+              m = re.search(r"\.iOS-(\d+)-(\d+)", key)
+              return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+          for runtime in sorted(data, key=version, reverse=True):
+              phones = [d for d in data[runtime] if d["name"].startswith("iPhone")]
+              pro = [d for d in phones if "Pro" in d["name"] and "Max" not in d["name"]]
+              if phones:
+                  print((pro or phones)[0]["udid"]); break
+          ')
+          test -n "$UDID"
+          xcrun simctl boot "$UDID" || true
+          status=0
+          xcodebuild test \
+            -project "$PROJECT" -scheme "$SCHEME" \
+            -destination "id=$UDID" -only-testing:dimeTests \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO > xcodebuild.log 2>&1 || status=$?
+          grep -E "error:|Test Case.*failed|Executed|\*\* (BUILD|TEST)" xcodebuild.log | sort -u || true
+          if [ "$status" -ne 0 ]; then tail -60 xcodebuild.log; fi
+          exit "$status"
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-log
+          path: xcodebuild.log
+          if-no-files-found: ignore

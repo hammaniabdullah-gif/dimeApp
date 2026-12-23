@@ -13,15 +13,15 @@ import UserNotifications
 struct SettingsNotificationsView: View {
   @Environment(\.presentationMode) var presentationMode: Binding<PresentationMode>
 
-  @AppStorage("showNotifications", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage("showNotifications", store: UserDefaults.dime)
   var showNotifications: Bool = false
-  @AppStorage("notificationsEnabled", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage("notificationsEnabled", store: UserDefaults.dime)
   var notificationsEnabled: Bool = true
-  @AppStorage(NotificationScheduler.dailyReminderKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage(NotificationScheduler.dailyReminderKey, store: UserDefaults.dime)
   var dailyReminder: Bool = NotificationScheduler.dailyReminderDefault
-  @AppStorage(NotificationScheduler.upcomingChargesKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage(NotificationScheduler.upcomingChargesKey, store: UserDefaults.dime)
   var upcomingCharges: Bool = NotificationScheduler.upcomingChargesDefault
-  @AppStorage(NotificationScheduler.upcomingChargesLeadDaysKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage(NotificationScheduler.upcomingChargesLeadDaysKey, store: UserDefaults.dime)
   var leadDays: Int = NotificationScheduler.upcomingChargesLeadDaysDefault
 
   @State var option = 1
@@ -137,7 +137,7 @@ struct SettingsNotificationsView: View {
       }
       .settingsSectionRows()
       .onChange(of: option) { newValue in
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime")!.set(
+        UserDefaults.dime!.set(
           option, forKey: "notificationOption")
 
         if newValue == 3 {
@@ -219,13 +219,13 @@ struct SettingsNotificationsView: View {
 
   private func storeCustomTime() {
     let components = Calendar.current.dateComponents([.hour, .minute], from: customTime)
-    let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime")!
+    let defaults = UserDefaults.dime!
     defaults.set(components.hour!, forKey: "customHour")
     defaults.set(components.minute!, forKey: "customMinute")
   }
 
   private func loadTime() {
-    let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime")!
+    let defaults = UserDefaults.dime!
 
     if defaults.object(forKey: "notificationOption") != nil {
       option = defaults.integer(forKey: "notificationOption")
@@ -399,7 +399,7 @@ final class NotificationScheduler {
   /// How far ahead charges are looked up. Anything later is picked up on a later reschedule.
   private static let lookaheadDays = 62
 
-  private let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime")!
+  private let defaults = UserDefaults.dime!
   private let center = UNUserNotificationCenter.current()
   private var pendingReschedule: DispatchWorkItem?
   private var observer: NSObjectProtocol?

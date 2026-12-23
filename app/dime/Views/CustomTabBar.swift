@@ -24,7 +24,7 @@ struct CustomTabBar: View {
     @State var checkingFace: Bool = false
 
     /// Feature Lab: touching and holding the + button offers to scan a receipt.
-    @AppStorage(ReceiptScanner.enabledKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var scanReceipts = false
+    @AppStorage(ReceiptScanner.enabledKey, store: UserDefaults.dime) private var scanReceipts = false
     @State private var showAddMenu = false
     /// Set when holding the button opened the menu, so letting go doesn't also open a new transaction.
     @State private var heldOpen = false
@@ -172,8 +172,8 @@ private struct AddTransactionSheet: ViewModifier {
     // A count query when the sheet opens and closes, rather than a live fetch of every transaction.
     @State private var count: Int?
 
-    @AppStorage("confetti", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var confetti: Bool = false
-    @AppStorage("firstTransactionViewLaunch", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var firstLaunch: Bool = true
+    @AppStorage("confetti", store: UserDefaults.dime) var confetti: Bool = false
+    @AppStorage("firstTransactionViewLaunch", store: UserDefaults.dime) var firstLaunch: Bool = true
 
     func body(content: Content) -> some View {
         content

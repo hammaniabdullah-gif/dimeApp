@@ -28,12 +28,12 @@ struct SettingsUpcomingView: View {
         .tint(.green)
         .frame(minHeight: .settingsRowHeight)
         .onChange(of: showFuture) { newValue in
-            UserDefaults(suiteName: "group.com.rafaelsoh.dime")!.set(
+            UserDefaults.dime!.set(
               newValue, forKey: "showUpcomingTransactions")
 
             if !newValue {
               showSoon = false
-              UserDefaults(suiteName: "group.com.rafaelsoh.dime")!.set(
+              UserDefaults.dime!.set(
                 false, forKey: "showUpcomingTransactionsWhenUpcoming")
             }
           }
@@ -48,7 +48,7 @@ struct SettingsUpcomingView: View {
         .tint(.green)
         .frame(minHeight: .settingsRowHeight)
         .onChange(of: showSoon) { newValue in
-          UserDefaults(suiteName: "group.com.rafaelsoh.dime")!.set(
+          UserDefaults.dime!.set(
             newValue, forKey: "showUpcomingTransactionsWhenUpcoming")
         }
       }
@@ -61,9 +61,9 @@ struct SettingsUpcomingView: View {
     }
     .modifier(SettingsSubviewModifier(title: "Upcoming Logs"))
     .onAppear {
-      showFuture = UserDefaults(suiteName: "group.com.rafaelsoh.dime")!.bool(
+      showFuture = UserDefaults.dime!.bool(
         forKey: "showUpcomingTransactions")
-      showSoon = UserDefaults(suiteName: "group.com.rafaelsoh.dime")!.bool(
+      showSoon = UserDefaults.dime!.bool(
         forKey: "showUpcomingTransactionsWhenUpcoming")
     }
   }

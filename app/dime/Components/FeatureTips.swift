@@ -34,7 +34,7 @@ final class FeatureTipStore: ObservableObject {
     static let shared = FeatureTipStore()
     static let maxShows = 3
 
-    private let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime") ?? .standard
+    private let defaults = UserDefaults.dime ?? .standard
 
     private func key(_ tip: FeatureTip, _ suffix: String) -> String {
         "featureTip.\(tip.rawValue).\(suffix)"

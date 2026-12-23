@@ -7,7 +7,7 @@ import SwiftUI
 
 struct AutoCategoriseIntroSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @AppStorage(AutoCategoryQueue.enabledKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+    @AppStorage(AutoCategoryQueue.enabledKey, store: UserDefaults.dime)
     private var autoCategorise = false
 
     @State private var availability = AutoCategorizer.availability

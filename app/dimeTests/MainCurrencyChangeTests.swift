@@ -221,7 +221,7 @@ final class MainCurrencyChangeTests: XCTestCase {
     // A Shortcut or automation that names no currency must not pick up one last used on a trip.
     func testTransactionsWithoutAChosenCurrencyUseTheMainOne() throws {
         let dataController = DataController.shared
-        let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime")
+        let defaults = UserDefaults.dime
         let savedRecent = defaults?.object(forKey: CurrencyPreferences.recentCurrenciesKey)
         defer { defaults?.set(savedRecent, forKey: CurrencyPreferences.recentCurrenciesKey) }
 

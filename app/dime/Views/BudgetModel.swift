@@ -231,7 +231,7 @@ struct BudgetFormatter {
     let showCents: Bool
 
     static var current: BudgetFormatter {
-        let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime")
+        let defaults = UserDefaults.dime
         let code = defaults?.string(forKey: "currency") ?? Locale.current.currencyCode ?? "USD"
         let showCents = defaults?.object(forKey: "showCents") as? Bool ?? true
         return BudgetFormatter(layout: CurrencyLayout.of(code), showCents: showCents)

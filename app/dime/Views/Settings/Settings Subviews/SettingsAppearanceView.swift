@@ -10,7 +10,7 @@ import SwiftUI
 import WidgetKit
 
 struct SettingsAppearanceView: View {
-  @AppStorage("colourScheme", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage("colourScheme", store: UserDefaults.dime)
   var colourScheme: Int = 0
   @Environment(\.presentationMode) var presentationMode: Binding<PresentationMode>
 
@@ -63,7 +63,7 @@ struct SettingsAppearanceView: View {
 }
 
 struct SettingsFontView: View {
-  @AppStorage(AppFont.storageKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage(AppFont.storageKey, store: UserDefaults.dime)
   var appFont: Int = 0
   @Environment(\.presentationMode) var presentationMode: Binding<PresentationMode>
 

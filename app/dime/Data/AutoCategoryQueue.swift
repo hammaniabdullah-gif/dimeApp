@@ -38,7 +38,7 @@ struct AutoCategoryQueue {
 
     let defaults: UserDefaults?
 
-    init(defaults: UserDefaults? = UserDefaults(suiteName: "group.com.rafaelsoh.dime")) {
+    init(defaults: UserDefaults? = UserDefaults.dime) {
         self.defaults = defaults
     }
 

@@ -14,20 +14,20 @@ struct ContentView: View {
     @ObservedObject var dataController = DataController.shared
     @ObservedObject private var backupManager = BackupManager.shared
 
-    @AppStorage("colourScheme", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var colourScheme: Int = 0
+    @AppStorage("colourScheme", store: UserDefaults.dime) var colourScheme: Int = 0
     @Environment(\.scenePhase) var scenePhase
-    @AppStorage("showNotifications", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var showNotifications: Bool = false
-    @AppStorage("notificationsEnabled", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var notificationsEnabled: Bool = true
+    @AppStorage("showNotifications", store: UserDefaults.dime) var showNotifications: Bool = false
+    @AppStorage("notificationsEnabled", store: UserDefaults.dime) var notificationsEnabled: Bool = true
 
-    @AppStorage("firstLaunch", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var firstLaunch: Bool = true
+    @AppStorage("firstLaunch", store: UserDefaults.dime) var firstLaunch: Bool = true
 
     // adds category orders
-    @AppStorage("dataMigration1", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var dataMigration1: Bool = true
+    @AppStorage("dataMigration1", store: UserDefaults.dime) var dataMigration1: Bool = true
 
     // converts category colors to hex codes
-    @AppStorage("dataMigration2", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var dataMigration2: Bool = true
+    @AppStorage("dataMigration2", store: UserDefaults.dime) var dataMigration2: Bool = true
 
-    @AppStorage("currency", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var currency: String = Locale.current.currencyCode ?? "USD"
+    @AppStorage("currency", store: UserDefaults.dime) var currency: String = Locale.current.currencyCode ?? "USD"
 
     @State var showIntro: Bool = false
     @State private var preparedStartup = false
@@ -88,40 +88,8 @@ struct ContentView: View {
 
     var center = UNUserNotificationCenter.current()
 
-    private var isUsingDemoData: Bool {
-        #if DEBUG
-        DemoDataset(arguments: ProcessInfo.processInfo.arguments) != nil
-        #else
-        false
-        #endif
-    }
-
-    /// Takes the main currency from iCloud key-value storage, or stores `fallback` there when it has none.
-    ///
-    /// Reading it can wait on the system's sync daemon; at launch on the main thread, that ended in the
-    /// watchdog killing the app (DIME-IOS-W). It's read on a background queue, and the currency changes on the
-    /// main thread only if nobody picked one meanwhile, such as during onboarding.
-    private func adoptICloudCurrency(storingIfMissing fallback: String) {
-        let currencyBefore = currency
-
-        DispatchQueue.global(qos: .userInitiated).async {
-            let store = NSUbiquitousKeyValueStore.default
-
-            guard let stored = store.string(forKey: "currency") else {
-                store.set(fallback, forKey: "currency")
-                return
-            }
-
-            DispatchQueue.main.async {
-                guard currency == currencyBefore, stored != currency else { return }
-                currency = stored
-                dataController.refreshExchangeRates()
-            }
-        }
-    }
-
-    @AppStorage("topEdge", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var savedTopEdge: Double = 30
-    @AppStorage("bottomEdge", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var savedBottomEdge: Double = 15
+    @AppStorage("topEdge", store: UserDefaults.dime) var savedTopEdge: Double = 30
+    @AppStorage("bottomEdge", store: UserDefaults.dime) var savedBottomEdge: Double = 15
 
     var body: some View {
         GeometryReader { proxy in
@@ -180,7 +148,7 @@ struct ContentView: View {
         .modifier(UploadBacklogAlert(status: dataController.syncStatus, isBlocked: backupManager.suggestedRestore != nil))
         .modifier(DataSafetyAlerts(dataController: dataController, backupManager: backupManager))
         .onAppear {
-//            UserDefaults(suiteName: "group.com.rafaelsoh.dime")!.set(false, forKey: "newTransactionAdded")
+//            UserDefaults.dime!.set(false, forKey: "newTransactionAdded")
 //            WidgetCenter.shared.reloadTimelines(ofKind: "TemplateTransactions")
 
             backupManager.start()
@@ -190,7 +158,7 @@ struct ContentView: View {
             }
 
             let defaults =
-                UserDefaults(suiteName: "group.com.rafaelsoh.dime") ?? UserDefaults.standard
+                UserDefaults.dime ?? UserDefaults.standard
 
             if defaults.object(forKey: "firstDayOfMonth") == nil {
                 defaults.set(1, forKey: "firstDayOfMonth")
@@ -221,19 +189,7 @@ struct ContentView: View {
                 defaults.set(true, forKey: "showCents")
                 defaults.set(true, forKey: "animated")
 
-                if isUsingDemoData {
-                    // Demo data sets its own currency, and must not reach iCloud's copy.
-                } else {
-                    adoptICloudCurrency(storingIfMissing: Locale.current.currencyCode ?? "USD")
-                }
-
                 defaults.set(2, forKey: "numberEntryType")
-            } else if isUsingDemoData {
-                // Demo data sets its own currency, and must not reach iCloud's copy.
-            } else {
-                // Before iCloud's copy arrives, keep this device's currency rather than the locale's:
-                // transactions name their currency, so a silent switch would make them all foreign.
-                adoptICloudCurrency(storingIfMissing: currency)
             }
 
             #if DEBUG

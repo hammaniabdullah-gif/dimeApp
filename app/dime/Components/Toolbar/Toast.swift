@@ -131,7 +131,7 @@ struct ToastCapsule: View {
 /// The content of the toast window: the current toast, centred in the band.
 struct ToastBand: View {
     @ObservedObject var toasts: Toasts
-    @AppStorage("colourScheme", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var colourScheme: Int = 0
+    @AppStorage("colourScheme", store: UserDefaults.dime) private var colourScheme: Int = 0
 
     var body: some View {
         GeometryReader { proxy in

@@ -99,7 +99,7 @@ final class ReceiptScanner: ObservableObject {
     private let logger = Logger(subsystem: "com.rafaelsoh.dime", category: "ReceiptScanner")
 
     init(
-        defaults: UserDefaults? = UserDefaults(suiteName: "group.com.rafaelsoh.dime"),
+        defaults: UserDefaults? = UserDefaults.dime,
         minimumGlimmer: TimeInterval = 1.4,
         failureLifetime: TimeInterval = 10,
         makeReader: @escaping () -> ReceiptReader? = ReceiptScanner.systemReader

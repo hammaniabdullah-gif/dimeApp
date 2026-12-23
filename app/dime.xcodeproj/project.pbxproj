@@ -82,8 +82,6 @@
 		5313EC6828ACE941000EAB0C /* IntentsUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5313EC6728ACE941000EAB0C /* IntentsUI.framework */; };
 		5313EC6B28ACE941000EAB0C /* IntentViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5313EC6A28ACE941000EAB0C /* IntentViewController.swift */; };
 		5313EC6E28ACE941000EAB0C /* MainInterface.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 5313EC6C28ACE941000EAB0C /* MainInterface.storyboard */; };
-		5313EC7228ACE941000EAB0C /* BudgetIntentUI.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5313EC6628ACE941000EAB0C /* BudgetIntentUI.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		5313EC7528ACE941000EAB0C /* BudgetIntent.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5313EC5B28ACE941000EAB0C /* BudgetIntent.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5321E1DC291FE02C00D5A931 /* CategoryCreationErrors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5321E1DB291FE02B00D5A931 /* CategoryCreationErrors.swift */; };
 		5321E1DE291FE2CE00D5A931 /* CategoryCreationErrors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5321E1DB291FE02B00D5A931 /* CategoryCreationErrors.swift */; };
 		5321E1DF291FE2D000D5A931 /* CategoryCreationErrors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5321E1DB291FE02B00D5A931 /* CategoryCreationErrors.swift */; };
@@ -119,7 +117,6 @@
 		A1D0E5C02F00000000000002 /* LargeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D0E5C02F00000000000001 /* LargeScreen.swift */; };
 		5327D2E0287C6B7D00F76ADF /* DeviceModels.json in Resources */ = {isa = PBXBuildFile; fileRef = 5327D2DF287C6B7C00F76ADF /* DeviceModels.json */; };
 		5327D2E6287C6CC300F76ADF /* Popovers in Frameworks */ = {isa = PBXBuildFile; productRef = 5327D2E5287C6CC300F76ADF /* Popovers */; };
-		E6BEA1032D26000100A1B2C1 /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = E6BEA1022D26000100A1B2C1 /* Sentry */; };
 		E6BEA1052D26000100A1B2C1 /* DataIntegrityLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6BEA1042D26000100A1B2C1 /* DataIntegrityLog.swift */; };
 		E6BEA1062D26000100A1B2C1 /* DataIntegrityLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6BEA1042D26000100A1B2C1 /* DataIntegrityLog.swift */; };
 		E6BEA1072D26000100A1B2C1 /* DataIntegrityLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6BEA1042D26000100A1B2C1 /* DataIntegrityLog.swift */; };
@@ -175,7 +172,6 @@
 		53B1D18E288ED7E500E28062 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 53B1D18D288ED7E500E28062 /* SwiftUI.framework */; };
 		53B1D191288ED7E500E28062 /* ExpenditureWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53B1D190288ED7E500E28062 /* ExpenditureWidget.swift */; };
 		53B1D193288ED87000E28062 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 53B1D192288ED87000E28062 /* Assets.xcassets */; };
-		53B1D197288ED87000E28062 /* ExpenditureWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 53B1D18A288ED7E400E28062 /* ExpenditureWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		53B1D1A2288EDABC00E28062 /* DataController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5327D2AC287C6AD200F76ADF /* DataController.swift */; };
 		53B1D1A5289383B100E28062 /* FontExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53B1D1A4289383B100E28062 /* FontExtension.swift */; };
 		53B1D1A8289A60D500E28062 /* CrookedText in Frameworks */ = {isa = PBXBuildFile; productRef = 53B1D1A7289A60D500E28062 /* CrookedText */; };
@@ -283,7 +279,6 @@
 		F48BE4AFD2D7D7B39F291DD3 /* WatchViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4771830939EEF839CF47E6DF /* WatchViews.swift */; };
 		529B3CD51F151BC9C96C3BF1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E763FD1DCFF033686EE20492 /* Assets.xcassets */; };
 		C4E8A91B7D2F46A0B5C13E77 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = D63B20462D8728C300CAFB20 /* Localizable.strings */; };
-		7F1B11C714D6FD21251BA0A1 /* DimeWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 6222839873FB562AB09D75A0 /* DimeWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		141AD6F5F73BE9F85102578D /* WatchExpenseWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBF854E6A71B730DA55AB0A /* WatchExpenseWidget.swift */; };
 		71A86D91A31999E87FB1042E /* WatchExpense.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = C3103E2CDF4FD8EF87BBD91E /* WatchExpense.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		BF0E60D919B6FBD8808E25B7 /* WatchBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07314ADDEDBA4A27327F5D39 /* WatchBridge.swift */; };
@@ -351,9 +346,6 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				53B1D197288ED87000E28062 /* ExpenditureWidgetExtension.appex in Embed Foundation Extensions */,
-				5313EC7528ACE941000EAB0C /* BudgetIntent.appex in Embed Foundation Extensions */,
-				5313EC7228ACE941000EAB0C /* BudgetIntentUI.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -374,7 +366,6 @@
 			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
 			dstSubfolderSpec = 16;
 			files = (
-				7F1B11C714D6FD21251BA0A1 /* DimeWatch.app in Embed Watch Content */,
 			);
 			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -813,7 +804,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E6BEA1032D26000100A1B2C1 /* Sentry in Frameworks */,
 				D6A4DE242D61744400F7F751 /* SwiftUIIntrospect-Static in Frameworks */,
 				D6A4DE202D61744400F7F751 /* SwiftUIIntrospect in Frameworks */,
 				53A4148028B7DA4C008C30E7 /* ConfettiSwiftUI in Frameworks */,
@@ -1344,19 +1334,13 @@
 				624C72D7BD493257204F87A5 /* Embed Watch Content */,
 				AE22D66A2AE62F4700F0A4F9 /* Run Script */,
 				D6A4DE1B2D6153C200F7F751 /* Embed Frameworks */,
-				E6BEA10D2D26000100A1B2C1 /* Upload Debug Symbols */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				53B1D196288ED87000E28062 /* PBXTargetDependency */,
-				3B1DDE6C4015D89ED6D0914B /* PBXTargetDependency */,
-				5313EC7128ACE941000EAB0C /* PBXTargetDependency */,
-				5313EC7428ACE941000EAB0C /* PBXTargetDependency */,
 			);
 			name = dime;
 			packageProductDependencies = (
-				E6BEA1022D26000100A1B2C1 /* Sentry */,
 				5327D2E5287C6CC300F76ADF /* Popovers */,
 				53B1D1A7289A60D500E28062 /* CrookedText */,
 				53A4147F28B7DA4C008C30E7 /* ConfettiSwiftUI */,
@@ -1539,7 +1523,6 @@
 			);
 			mainGroup = 5327D27A287C697400F76ADF;
 			packageReferences = (
-				E6BEA1012D26000100A1B2C1 /* XCRemoteSwiftPackageReference "sentry-cocoa" */,
 				5327D2E4287C6CC300F76ADF /* XCRemoteSwiftPackageReference "Popovers" */,
 				53B1D1A6289A60D500E28062 /* XCRemoteSwiftPackageReference "CrookedText" */,
 				53A4147E28B7DA4C008C30E7 /* XCRemoteSwiftPackageReference "ConfettiSwiftUI" */,
@@ -1682,29 +1665,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "if which swiftlint >/dev/null; then\n  swiftlint --fix\nelse\n  echo \"warning: SwiftLint not installed, download from https://github.com/realm/SwiftLint\"\nfi\n";
-		};
-		E6BEA10D2D26000100A1B2C1 /* Upload Debug Symbols */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"$(SRCROOT)/scripts/upload-dsyms.sh",
-				"$(DWARF_DSYM_FOLDER_PATH)/$(DWARF_DSYM_FILE_NAME)/Contents/Resources/DWARF/$(EXECUTABLE_NAME)",
-				"$(DWARF_DSYM_FOLDER_PATH)/$(DWARF_DSYM_FILE_NAME)/Contents/Info.plist",
-			);
-			name = "Upload Debug Symbols";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "sh \"${SRCROOT}/scripts/upload-dsyms.sh\"\n";
-			showEnvVarsInLog = 0;
 		};
 		E6BEA1112D26000100A1B2C1 /* Upload Debug Symbols */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -2057,21 +2017,6 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		5313EC7128ACE941000EAB0C /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 5313EC6528ACE941000EAB0C /* BudgetIntentUI */;
-			targetProxy = 5313EC7028ACE941000EAB0C /* PBXContainerItemProxy */;
-		};
-		5313EC7428ACE941000EAB0C /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 5313EC5A28ACE941000EAB0C /* BudgetIntent */;
-			targetProxy = 5313EC7328ACE941000EAB0C /* PBXContainerItemProxy */;
-		};
-		53B1D196288ED87000E28062 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 53B1D189288ED7E400E28062 /* ExpenditureWidgetExtension */;
-			targetProxy = 53B1D195288ED87000E28062 /* PBXContainerItemProxy */;
-		};
 		6DDAE8ED5851CB503E7ED1CB /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = dime;
@@ -2082,11 +2027,6 @@
 			isa = PBXTargetDependency;
 			target = 5327D282287C697400F76ADF /* dime */;
 			targetProxy = E6D1A0092F40000100C0FFEE /* PBXContainerItemProxy */;
-		};
-		3B1DDE6C4015D89ED6D0914B /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 630B755AE9930D6D26612AD6 /* DimeWatch */;
-			targetProxy = AB4D07BB60D8377FEE56B06D /* PBXContainerItemProxy */;
 		};
 		D6E628731BDB6FD797BAA1DB /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -2600,7 +2540,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = dime/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Dime;
+				INFOPLIST_KEY_CFBundleDisplayName = "Dime Voice";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "We need to unlock your data.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Dime uses the camera to scan receipts, which Apple Intelligence reads on your iPhone.";
@@ -2620,7 +2560,7 @@
 					"-weak_framework",
 					FoundationModels,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.rafaelsoh.dime;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hammani.dimevoice;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -2649,7 +2589,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = dime/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Dime;
+				INFOPLIST_KEY_CFBundleDisplayName = "Dime Voice";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "We need to unlock your data.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Dime uses the camera to scan receipts, which Apple Intelligence reads on your iPhone.";
@@ -2669,7 +2609,7 @@
 					"-weak_framework",
 					FoundationModels,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.rafaelsoh.dime;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hammani.dimevoice;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -2980,14 +2920,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		E6BEA1012D26000100A1B2C1 /* XCRemoteSwiftPackageReference "sentry-cocoa" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/getsentry/sentry-cocoa.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 9.35.0;
-			};
-		};
 		5327D2E4287C6CC300F76ADF /* XCRemoteSwiftPackageReference "Popovers" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/aheze/Popovers";
@@ -3047,11 +2979,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		E6BEA1022D26000100A1B2C1 /* Sentry */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = E6BEA1012D26000100A1B2C1 /* XCRemoteSwiftPackageReference "sentry-cocoa" */;
-			productName = Sentry;
-		};
 		5327D2E5287C6CC300F76ADF /* Popovers */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 5327D2E4287C6CC300F76ADF /* XCRemoteSwiftPackageReference "Popovers" */;

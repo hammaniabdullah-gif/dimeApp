@@ -28,7 +28,6 @@ enum DataIntegrityLog {
     private static let lock = NSLock()
     private static let pendingKey = "dime.dataIntegrity.pending"
     private static let maximumPending = 40
-    private static let suiteName = "group.com.rafaelsoh.dime"
     private static let allowedTokenCharacters = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._:-")
 
     #if canImport(Sentry)
@@ -375,7 +374,7 @@ enum DataIntegrityLog {
     // MARK: - App group queue
 
     private static func defaults() -> UserDefaults? {
-        UserDefaults(suiteName: suiteName)
+        UserDefaults.dime
     }
 
     private static func enqueue(_ record: PendingRecord) {

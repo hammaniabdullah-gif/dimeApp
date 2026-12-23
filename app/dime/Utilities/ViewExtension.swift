@@ -509,7 +509,7 @@ struct GlassIconButton: View {
 struct GlassPopoverBackground: ViewModifier {
     var cornerRadius: CGFloat
 
-    @AppStorage("colourScheme", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var colourScheme: Int = 0
+    @AppStorage("colourScheme", store: UserDefaults.dime) var colourScheme: Int = 0
     @Environment(\.colorScheme) var systemColorScheme
 
     var darkMode: Bool {
@@ -1190,7 +1190,7 @@ struct GlassDatePicker: View {
         self.onPick = onPick
 
         var calendar = Calendar.current
-        let firstWeekday = UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.integer(forKey: "firstWeekday") ?? 0
+        let firstWeekday = UserDefaults.dime?.integer(forKey: "firstWeekday") ?? 0
         if (1 ... 7).contains(firstWeekday) {
             calendar.firstWeekday = firstWeekday
         }

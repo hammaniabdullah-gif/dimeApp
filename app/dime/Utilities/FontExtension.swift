@@ -65,7 +65,7 @@ enum AppFont: Int, CaseIterable {
     case geistPixel = 5
 
     static let storageKey = "appFont"
-    private static let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime")
+    private static let defaults = UserDefaults.dime
 
     static var current: AppFont {
         AppFont(rawValue: defaults?.integer(forKey: storageKey) ?? 0) ?? .sfProRounded

@@ -22,7 +22,7 @@ struct BudgetView: View {
     @Environment(\.largeScreen) private var largeScreen
     @ObservedObject var dataController = DataController.shared
 
-    @AppStorage("budgetViewStyle", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var budgetRows: Bool = false
+    @AppStorage("budgetViewStyle", store: UserDefaults.dime) var budgetRows: Bool = false
 
     @State private var newBudget = false
     @State private var toEdit: Budget?
@@ -34,7 +34,7 @@ struct BudgetView: View {
     @StateObject private var reorder = ReorderState()
 
     /// Budgets, goals or debts. Remembered, so the tab opens where it was left.
-    @AppStorage("planSection", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var section: PlanSection = .budgets
+    @AppStorage("planSection", store: UserDefaults.dime) private var section: PlanSection = .budgets
     @State private var newSavings: SavingsEditorView.Target?
     @State private var conversion: AccountConversion?
     @State private var savingsDetail: Account?

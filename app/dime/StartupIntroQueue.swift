@@ -22,7 +22,7 @@ enum StartupIntro: Identifiable {
 
     private static let autoCategoriseSeenKey = "autoCategoriseIntroSeen"
     private static var defaults: UserDefaults {
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime") ?? .standard
+        UserDefaults.dime ?? .standard
     }
 
     static var hasSeenAutoCategorise: Bool {

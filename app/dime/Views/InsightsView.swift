@@ -21,11 +21,11 @@ struct InsightsView: View {
     ]) private var transactions: FetchedResults<Transaction>
 
     @State private var showTimeMenu = false
-    @AppStorage("chartTimeFrame", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var chartType = 1
-    @AppStorage("firstDayOfMonth", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var firstDayOfMonth: Int = 1
-    @AppStorage("incomeTracking", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var incomeTracking: Bool = true
-    @AppStorage("currency", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var currency: String = Locale.current.currencyCode ?? "USD"
-    @AppStorage("showCents", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var showCents: Bool = true
+    @AppStorage("chartTimeFrame", store: UserDefaults.dime) var chartType = 1
+    @AppStorage("firstDayOfMonth", store: UserDefaults.dime) var firstDayOfMonth: Int = 1
+    @AppStorage("incomeTracking", store: UserDefaults.dime) var incomeTracking: Bool = true
+    @AppStorage("currency", store: UserDefaults.dime) var currency: String = Locale.current.currencyCode ?? "USD"
+    @AppStorage("showCents", store: UserDefaults.dime) var showCents: Bool = true
 
     @State private var periodStart: Date?
     /// A custom range, picked as the log's date filter picks one. Not kept between launches: Insights opens on the
@@ -36,14 +36,14 @@ struct InsightsView: View {
     @State private var refreshID = UUID()
     @State private var dashboard: LoadedDashboard?
     /// What the top row has picked: Spent, Income or Transfers. Kept between launches.
-    @AppStorage(InsightsSide.key, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var sideKey = InsightsSide.spent.rawValue
-    @AppStorage("firstWeekday", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var firstWeekday: Int = 0
+    @AppStorage(InsightsSide.key, store: UserDefaults.dime) private var sideKey = InsightsSide.spent.rawValue
+    @AppStorage("firstWeekday", store: UserDefaults.dime) private var firstWeekday: Int = 0
 
     @FetchRequest(sortDescriptors: [SortDescriptor(\.order), SortDescriptor(\.dateCreated)]) private var accounts: FetchedResults<Account>
     /// The account Insights shows; empty for every account.
-    @AppStorage(InsightsAccountFilter.key, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var insightsAccount = ""
-    @AppStorage(MainAccount.nameKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var mainAccountName = ""
-    @AppStorage(MainAccount.symbolKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var mainAccountSymbol = ""
+    @AppStorage(InsightsAccountFilter.key, store: UserDefaults.dime) private var insightsAccount = ""
+    @AppStorage(MainAccount.nameKey, store: UserDefaults.dime) private var mainAccountName = ""
+    @AppStorage(MainAccount.symbolKey, store: UserDefaults.dime) private var mainAccountSymbol = ""
     @State private var showAccountMenu = false
 
     var accountChoices: [AccountChoice] {
@@ -368,7 +368,7 @@ enum InsightsAccountFilter {
     static let key = "insightsAccount"
 
     static var selection: String {
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.string(forKey: key) ?? ""
+        UserDefaults.dime?.string(forKey: key) ?? ""
     }
 
     /// The selected account, or nil for every account, including when the selected one was deleted.
@@ -441,7 +441,7 @@ struct InsightsPeriod: Equatable {
 
     static var weekCalendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.firstWeekday = UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.integer(forKey: "firstWeekday") ?? 0
+        calendar.firstWeekday = UserDefaults.dime?.integer(forKey: "firstWeekday") ?? 0
         calendar.minimumDaysInFirstWeek = 4
         return calendar
     }
@@ -3489,7 +3489,7 @@ struct ArcRing<Center: View>: View {
     @ViewBuilder let center: Center
 
     @ScaledMetric(relativeTo: .title) private var diameter: CGFloat = 220
-    @AppStorage("animated", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var animated: Bool = true
+    @AppStorage("animated", store: UserDefaults.dime) var animated: Bool = true
     @State private var revealed = false
 
     private let arc: Double = 0.7
@@ -3640,7 +3640,7 @@ struct InsightsLineChart: View {
     /// Net keeps zero in view, with a dashed line at it; a balance far from zero would flatten against it.
     let includesZero: Bool
 
-    @AppStorage("animated", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var animated: Bool = true
+    @AppStorage("animated", store: UserDefaults.dime) var animated: Bool = true
     @State private var revealed = false
     @State private var startWidth: CGFloat = 32
     @ScaledMetric(relativeTo: .caption2) private var startHeight: CGFloat = 18
@@ -4256,9 +4256,9 @@ struct InsightsLogRow: View {
     let transaction: Transaction
     let subtitle: String
 
-    @AppStorage("showCents", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var showCents: Bool = true
-    @AppStorage("currency", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var currency: String = Locale.current.currencyCode ?? "USD"
-    @AppStorage("showExpenseOrIncomeSign", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var showExpenseOrIncomeSign: Bool = true
+    @AppStorage("showCents", store: UserDefaults.dime) var showCents: Bool = true
+    @AppStorage("currency", store: UserDefaults.dime) var currency: String = Locale.current.currencyCode ?? "USD"
+    @AppStorage("showExpenseOrIncomeSign", store: UserDefaults.dime) var showExpenseOrIncomeSign: Bool = true
 
     var body: some View {
         SingleTransactionView(transaction: transaction, showCents: showCents, currency: currency, swapTimeLabel: false, future: false, showExpenseOrIncomeSign: showExpenseOrIncomeSign, subtitle: subtitle)
@@ -4339,7 +4339,7 @@ struct InsightsBarChart: View {
     var showsValues = false
     var onSelect: ((InsightsBucket) -> Void)?
 
-    @AppStorage("animated", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var animated: Bool = true
+    @AppStorage("animated", store: UserDefaults.dime) var animated: Bool = true
     @State private var revealed = false
     @State private var chartWidth: CGFloat = 0
     @State private var averageLabelWidth: CGFloat = 70
@@ -4625,7 +4625,7 @@ struct InsightsSplitChart: View {
     /// Said over the chart when nothing moved in the period.
     var emptyText: Text?
 
-    @AppStorage("animated", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var animated: Bool = true
+    @AppStorage("animated", store: UserDefaults.dime) var animated: Bool = true
     @State private var revealed = false
 
     private let half: CGFloat = 74
@@ -4706,7 +4706,7 @@ struct InsightsCashFlowChart: View {
     var height: CGFloat = 64
     var onSelect: ((Int) -> Void)?
 
-    @AppStorage("animated", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var animated: Bool = true
+    @AppStorage("animated", store: UserDefaults.dime) var animated: Bool = true
     @State private var revealed = false
 
     private var maxValue: Double {

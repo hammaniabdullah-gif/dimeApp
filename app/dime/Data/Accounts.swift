@@ -22,7 +22,7 @@ enum MainAccount {
     static let nameKey = "mainAccountName"
 
     private static var defaults: UserDefaults? {
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime")
+        UserDefaults.dime
     }
 
     static var defaultName: String {
@@ -35,7 +35,7 @@ enum MainAccount {
         return custom.isEmpty ? defaultName : custom
     }
 
-    /// Renames Main on this device and, through iCloud key-value storage, on the user's other devices.
+    /// Renames Main on this device.
     /// An empty name goes back to "Main".
     static func rename(to newName: String) {
         let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -43,10 +43,8 @@ enum MainAccount {
 
         if stored.isEmpty {
             defaults?.removeObject(forKey: nameKey)
-            NSUbiquitousKeyValueStore.default.removeObject(forKey: nameKey)
         } else {
             defaults?.set(stored, forKey: nameKey)
-            NSUbiquitousKeyValueStore.default.set(stored, forKey: nameKey)
         }
     }
 
@@ -58,51 +56,16 @@ enum MainAccount {
         return custom.isEmpty ? AccountIcons.defaultSymbol : custom
     }
 
-    /// Changes Main's icon here and, through iCloud key-value storage, on the user's other devices.
+    /// Changes Main's icon on this device.
     /// The default icon is stored as nothing, like the default name.
     static func setSymbol(_ newSymbol: String?) {
         let stored = newSymbol == AccountIcons.defaultSymbol ? nil : newSymbol
 
         if let stored, !stored.isEmpty {
             defaults?.set(stored, forKey: symbolKey)
-            NSUbiquitousKeyValueStore.default.set(stored, forKey: symbolKey)
         } else {
             defaults?.removeObject(forKey: symbolKey)
-            NSUbiquitousKeyValueStore.default.removeObject(forKey: symbolKey)
         }
-    }
-
-    /// The name and icon in iCloud key-value storage, by key. Reading it can wait on the system's sync
-    /// daemon, so launch reads it off the main thread.
-    static func iCloudValues() -> [String: String] {
-        let store = NSUbiquitousKeyValueStore.default
-        var values: [String: String] = [:]
-
-        for key in [nameKey, symbolKey] {
-            if let value = store.string(forKey: key), !value.isEmpty {
-                values[key] = value
-            }
-        }
-
-        return values
-    }
-
-    /// Takes the name and icon another device set, as `iCloudValues()` read them. On the main thread, since
-    /// views read these defaults. At launch iCloud may not have delivered anything yet, so a missing value only
-    /// clears this device's when iCloud says it changed. Returns whether the name or icon changed.
-    @discardableResult
-    static func adopt(_ values: [String: String], clearingIfMissing: Bool) -> Bool {
-        let before = (name, symbol)
-
-        for key in [nameKey, symbolKey] {
-            if let value = values[key] {
-                defaults?.set(value, forKey: key)
-            } else if clearingIfMissing {
-                defaults?.removeObject(forKey: key)
-            }
-        }
-
-        return before != (name, symbol)
     }
 }
 
@@ -684,7 +647,7 @@ enum AccountPreferences {
     static let lastUsedKey = "lastUsedAccount"
 
     private static var defaults: UserDefaults? {
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime")
+        UserDefaults.dime
     }
 
     static func record(_ choice: AccountChoice) {

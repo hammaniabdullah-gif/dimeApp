@@ -116,8 +116,8 @@ struct TransactionView: View {
     // accounts and transfers
     @FetchRequest(sortDescriptors: [SortDescriptor(\.order), SortDescriptor(\.dateCreated)]) private var accountObjects: FetchedResults<Account>
     /// Redraws account names and icons when Main is renamed or given another icon.
-    @AppStorage(MainAccount.nameKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var mainAccountName = ""
-    @AppStorage(MainAccount.symbolKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var mainAccountSymbol = ""
+    @AppStorage(MainAccount.nameKey, store: UserDefaults.dime) private var mainAccountName = ""
+    @AppStorage(MainAccount.symbolKey, store: UserDefaults.dime) private var mainAccountSymbol = ""
     /// The account an expense or income goes into, or where a transfer comes from.
     @State private var account: AccountChoice = .main
     @State private var isTransfer = false
@@ -175,7 +175,7 @@ struct TransactionView: View {
         firstAccount(otherThan: account)
     }
 
-    @AppStorage("currency", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var currency: String = Locale.current.currencyCode ?? "USD"
+    @AppStorage("currency", store: UserDefaults.dime) var currency: String = Locale.current.currencyCode ?? "USD"
 
     @State var showingDatePicker = false
 
@@ -183,7 +183,7 @@ struct TransactionView: View {
     // shaking category error
 
     @AppStorage(
-        "firstTransactionViewLaunch", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+        "firstTransactionViewLaunch", store: UserDefaults.dime)
     var firstLaunch: Bool = true
 
     // edit mode
@@ -221,7 +221,7 @@ struct TransactionView: View {
         toEdit != nil || editedTemplate != nil
     }
 
-    @AppStorage("incomeTracking", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var incomeTracking: Bool = true
+    @AppStorage("incomeTracking", store: UserDefaults.dime) var incomeTracking: Bool = true
 
     var showsIncomeControls: Bool {
         incomeTracking || toEdit?.income == true || editedTemplate?.income == true
@@ -264,7 +264,7 @@ struct TransactionView: View {
     @State var textFieldFocused: Bool = false
 
     @AppStorage(
-        "showTransactionRecommendations", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+        "showTransactionRecommendations", store: UserDefaults.dime)
     var showRecommendations: Bool = false
 
     var suggestedTransactions: [Transaction] {
@@ -288,7 +288,7 @@ struct TransactionView: View {
     }
 
     @State private var price: Double = 0
-    @AppStorage("numberEntryType", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+    @AppStorage("numberEntryType", store: UserDefaults.dime)
     var numberEntryType: Int = 1
     @State var isEditingDecimal = false
     @State var decimalValuesAssigned: AssignedDecimal = .none
@@ -297,10 +297,10 @@ struct TransactionView: View {
     // calculator
 
     /// Settings › Calculator, off by default: shows the button that brings up the operator row.
-    @AppStorage("showCalculator", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+    @AppStorage("showCalculator", store: UserDefaults.dime)
     var showCalculator: Bool = false
     /// Whether the operator row was left open, so it's there next time for people who calculate a lot.
-    @AppStorage("calculatorShown", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+    @AppStorage("calculatorShown", store: UserDefaults.dime)
     var calculatorShown: Bool = false
     @State private var expression = CalculatorExpression()
     /// The amount last taken from the sum. Any other change to the amount, such as a suggestion or the
@@ -980,7 +980,7 @@ struct TransactionView: View {
         if !currencyChosen, accountCurrency != main, code.uppercased() == accountCurrency {
             return
         }
-        CurrencyPreferences.record(code, in: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+        CurrencyPreferences.record(code, in: UserDefaults.dime)
     }
 
     func selectCurrency(_ code: String) {

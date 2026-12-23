@@ -200,7 +200,7 @@ struct SavingsList: View {
     @ObservedObject var dataController = DataController.shared
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(\.largeScreen) private var largeScreen
-    @AppStorage("budgetViewStyle", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var budgetRows: Bool = false
+    @AppStorage("budgetViewStyle", store: UserDefaults.dime) var budgetRows: Bool = false
 
     @FetchRequest private var accounts: FetchedResults<Account>
 
@@ -724,8 +724,8 @@ struct SavingsEditorView: View {
     @State private var askingToConvert = false
     /// Whether the amounts were converted to the new currency, so the ones Dime keeps outside the sentence are too.
     @State private var convertedAmounts = false
-    @AppStorage("numberEntryType", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var numberEntryType: Int = 1
-    @AppStorage("keyboard", store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) var savedKeyboardHeight: Double = .init(UIScreen.main.bounds.height / 2.5)
+    @AppStorage("numberEntryType", store: UserDefaults.dime) var numberEntryType: Int = 1
+    @AppStorage("keyboard", store: UserDefaults.dime) var savedKeyboardHeight: Double = .init(UIScreen.main.bounds.height / 2.5)
 
     @State private var name: String
     @State private var pickedSymbol: String?
@@ -1886,7 +1886,7 @@ enum SavingsIntro {
     private static let seenKey = "savingsIntroSeen"
 
     private static var defaults: UserDefaults {
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime") ?? .standard
+        UserDefaults.dime ?? .standard
     }
 
     static var isSeen: Bool {

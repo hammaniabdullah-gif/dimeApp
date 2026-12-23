@@ -201,7 +201,7 @@ final class CloudSyncStatus: ObservableObject {
         self.isEnabled = isEnabled
         self.isMirroring = isMirroring
         self.containerIdentifier = containerIdentifier
-        let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime")
+        let defaults = UserDefaults.dime
         lastSynced = defaults?.object(forKey: Self.lastSyncedKey) as? Date
         uploadBacklog = defaults?.data(forKey: Self.uploadBacklogKey).flatMap { try? JSONDecoder().decode(UploadBacklog.self, from: $0) } ?? UploadBacklog()
 
@@ -369,7 +369,7 @@ final class CloudSyncStatus: ObservableObject {
 
         // App-group writes wait on the preferences daemon (DIME-IOS-1P), and this runs after every save.
         Self.defaultsQueue.async {
-            UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.set(data, forKey: Self.uploadBacklogKey)
+            UserDefaults.dime?.set(data, forKey: Self.uploadBacklogKey)
         }
     }
 
@@ -415,7 +415,7 @@ final class CloudSyncStatus: ObservableObject {
                 // An app-group write waits on the preferences daemon, and on the main thread that wait ended
                 // the app (DIME-IOS-1P). Exports follow every save, so this runs often.
                 Self.defaultsQueue.async {
-                    UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.set(endDate, forKey: Self.lastSyncedKey)
+                    UserDefaults.dime?.set(endDate, forKey: Self.lastSyncedKey)
                 }
             }
         } else if let error = event.error {
@@ -451,7 +451,7 @@ final class CloudSyncStatus: ObservableObject {
         CKContainer(identifier: containerIdentifier).accountStatus { [weak self] status, error in
             // Read at the next launch to decide whether to mirror. An error leaves the last answer in place.
             if error == nil {
-                UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.set(status.rawValue, forKey: DataController.lastICloudAccountStatusKey)
+                UserDefaults.dime?.set(status.rawValue, forKey: DataController.lastICloudAccountStatusKey)
             }
 
             DispatchQueue.main.async {
@@ -607,7 +607,7 @@ class DataController: ObservableObject {
 
     /// iCloud said there's no account, or a restricted one, the last time it was asked.
     static var lastKnownICloudAccountIsUnavailable: Bool {
-        guard let raw = UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.object(forKey: lastICloudAccountStatusKey) as? Int,
+        guard let raw = UserDefaults.dime?.object(forKey: lastICloudAccountStatusKey) as? Int,
               let status = CKAccountStatus(rawValue: raw)
         else {
             return false
@@ -618,23 +618,9 @@ class DataController: ObservableObject {
     private static let cloudKitContainerIdentifier = "iCloud.com.rafaelsoh.dime"
 
     static var isICloudSyncPreferred: Bool {
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.object(forKey: iCloudSyncEnabledKey) as? Bool ?? true
-    }
-
-    // 2.1.3 kept this setting in iCloud key-value storage and honoured it. Carry the user's choice over once.
-    private static func migrateLegacyICloudSyncSetting() {
-        guard let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime"),
-              defaults.object(forKey: iCloudSyncEnabledKey) == nil,
-              let legacyValue = NSUbiquitousKeyValueStore.default.object(forKey: "icloud_sync") as? Bool
-        else {
-            return
-        }
-
-        defaults.set(legacyValue, forKey: iCloudSyncEnabledKey)
-        DataIntegrityLog.breadcrumb(
-            "legacy iCloud sync setting carried over",
-            flags: ["enabled": legacyValue]
-        )
+        // This build has no iCloud entitlement, and creating a CKContainer without one ends the app. With this off,
+        // nothing reaches CloudKit: every CKContainer call sits behind it.
+        false
     }
 
     var container = NSPersistentCloudKitContainer(name: "MainModel")
@@ -777,10 +763,6 @@ class DataController: ObservableObject {
         description.setOption(true as NSNumber, forKey: NSPersistentHistoryTrackingKey)
         description.setOption(true as NSNumber, forKey: NSPersistentStoreRemoteChangeNotificationPostOptionKey)
 
-        if !isAppExtension {
-            Self.migrateLegacyICloudSyncSetting()
-        }
-
         // With no iCloud account (or a restricted one), mirroring fails its setup (NSCocoaErrorDomain 134405), and
         // right after that the store read as empty (DIME-IOS-E); CloudKit also clears a mirrored store's records
         // when the account goes away. So while iCloud last reported no usable account, the store opens on its own.
@@ -801,13 +783,14 @@ class DataController: ObservableObject {
             description.cloudKitContainerOptions = nil
         }
 
-        let groupID = "group.com.rafaelsoh.dime"
-
         if usesDemoData {
             // An in-memory SQLite store, so demo data never touches the user's real store.
             description.url = URL(fileURLWithPath: "/dev/null")
-        } else if let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupID) {
-            description.url = url.appendingPathComponent("Main.sqlite")
+        } else {
+            // There's no app group in this build. Without a URL the description points at /dev/null and keeps nothing.
+            let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            description.url = directory.appendingPathComponent("Main.sqlite")
         }
 
         container.persistentStoreDescriptions = [description]
@@ -846,10 +829,6 @@ class DataController: ObservableObject {
         }
 
         observeExtensionWrites(isAppExtension: isAppExtension)
-
-        if !isAppExtension && !usesDemoData {
-            observeMainAccountName()
-        }
 
         if isCloudKitSyncEnabled {
             observeCloudKitSync()
@@ -909,7 +888,7 @@ class DataController: ObservableObject {
             if let snapshot = try StoreSnapshot.snapshotIfMigrationNeeded(storeAt: storeURL, to: container.managedObjectModel, sourceModels: versions, in: snapshotDirectory, copiedBySQLite: copiedBySQLite) {
                 logger.notice("Saved the store before migrating it")
                 // The copy holds everything deleted before now, so only later deletes count against it.
-                UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.set(0, forKey: Self.deletedSinceCopyKey)
+                UserDefaults.dime?.set(0, forKey: Self.deletedSinceCopyKey)
                 let bytes = (try? snapshot.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
                 DataIntegrityLog.breadcrumb(
                     "pre-migration snapshot saved",
@@ -1133,7 +1112,7 @@ class DataController: ObservableObject {
     /// Whether this launch should open the store without CloudKit, from iCloud's answer about the account.
     /// Blocks while it asks, for a few seconds at most. Off the main thread only.
     private func mirroringPauseBeforeOpening() -> MirroringPause? {
-        let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime")
+        let defaults = UserDefaults.dime
         let account = Self.askICloudAccount(timeout: 3)
 
         guard let status = account.status else {
@@ -1206,7 +1185,7 @@ class DataController: ObservableObject {
             return
         }
 
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.set(identity, forKey: Self.iCloudIdentityKey)
+        UserDefaults.dime?.set(identity, forKey: Self.iCloudIdentityKey)
         pendingICloudIdentity = nil
         DataIntegrityLog.breadcrumb("new iCloud account accepted", persist: true)
     }
@@ -1439,43 +1418,6 @@ class DataController: ObservableObject {
         self.pathMonitor = pathMonitor
 
         scheduleRecurringFallback()
-    }
-
-    // MARK: Main account's name and icon
-
-    /// Main's name and icon sync through iCloud key-value storage, since Main has no object in the store.
-    private func observeMainAccountName() {
-        // Key-value storage answers through the system's sync daemon, and a read at launch can keep the main
-        // thread waiting until the watchdog ends the app (DIME-IOS-W). It's read on a background queue and
-        // what it holds is stored on the main thread.
-        DispatchQueue.global(qos: .utility).async { [weak self] in
-            let values = MainAccount.iCloudValues()
-            NSUbiquitousKeyValueStore.default.synchronize()
-
-            DispatchQueue.main.async {
-                guard MainAccount.adopt(values, clearingIfMissing: false) else { return }
-                self?.objectWillChange.send()
-                WidgetCenter.shared.reloadAllTimelines()
-            }
-        }
-
-        // Delivered on the queue that posts it, so the read stays off the main thread too. Only the default
-        // store posts this, so it isn't named here: naming it would create it on the main thread.
-        NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: nil, queue: nil) { [weak self] notification in
-            let changed = notification.userInfo?[NSUbiquitousKeyValueStoreChangedKeysKey] as? [String] ?? []
-
-            guard changed.contains(MainAccount.nameKey) || changed.contains(MainAccount.symbolKey) else {
-                return
-            }
-
-            let values = MainAccount.iCloudValues()
-
-            DispatchQueue.main.async {
-                MainAccount.adopt(values, clearingIfMissing: true)
-                self?.objectWillChange.send()
-                WidgetCenter.shared.reloadAllTimelines()
-            }
-        }
     }
 
     // MARK: CloudKit events
@@ -1902,11 +1844,11 @@ class DataController: ObservableObject {
 
     var addedTransaction: Bool {
         get {
-            UserDefaults(suiteName: "group.com.rafaelsoh.dime")!.bool(forKey: "newTransactionAdded")
+            UserDefaults.dime!.bool(forKey: "newTransactionAdded")
         }
 
         set {
-            UserDefaults(suiteName: "group.com.rafaelsoh.dime")!.set(newValue, forKey: "newTransactionAdded")
+            UserDefaults.dime!.set(newValue, forKey: "newTransactionAdded")
         }
     }
 
@@ -1914,8 +1856,8 @@ class DataController: ObservableObject {
 
     func deleteAll() {
         DataIntegrityLog.breadcrumb("erase all", numbers: integrityCounts())
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.set(true, forKey: Self.didEraseAllDataKey)
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.set(true, forKey: Self.erasedSinceLastLoadKey)
+        UserDefaults.dime?.set(true, forKey: Self.didEraseAllDataKey)
+        UserDefaults.dime?.set(true, forKey: Self.erasedSinceLastLoadKey)
 
         let context = container.viewContext
         let fetchRequests: [NSFetchRequest<NSFetchRequestResult>] = [
@@ -1971,14 +1913,14 @@ class DataController: ObservableObject {
             }
             // Deletes made here, one at a time or many, so the integrity checks don't read them as data loss
             // (DIME-IOS-G was someone deleting ten transactions by hand).
-            if deletedTransactions > 0, let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime") {
+            if deletedTransactions > 0, let defaults = UserDefaults.dime {
                 for key in [Self.deletedSinceLastLoadKey, Self.deletedSinceBackupKey, Self.deletedSinceCopyKey] {
                     defaults.set(defaults.integer(forKey: key) + deletedTransactions, forKey: key)
                 }
             }
 
             if deletedCategories > 0 || deletedTransactions >= 10 {
-                UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.set(Date.now, forKey: Self.lastBulkDeletionKey)
+                UserDefaults.dime?.set(Date.now, forKey: Self.lastBulkDeletionKey)
                 DataIntegrityLog.breadcrumb(
                     "bulk delete",
                     numbers: [
@@ -2933,7 +2875,7 @@ class DataController: ObservableObject {
 
         var calendar = Calendar(identifier: .gregorian)
 
-        calendar.firstWeekday = UserDefaults(suiteName: "group.com.rafaelsoh.dime")!.integer(forKey: "firstWeekday")
+        calendar.firstWeekday = UserDefaults.dime!.integer(forKey: "firstWeekday")
         calendar.minimumDaysInFirstWeek = 4
 
         switch type {
@@ -3278,7 +3220,7 @@ class DataController: ObservableObject {
 
         var calendar = Calendar(identifier: .gregorian)
 
-        calendar.firstWeekday = UserDefaults(suiteName: "group.com.rafaelsoh.dime")!.integer(forKey: "firstWeekday")
+        calendar.firstWeekday = UserDefaults.dime!.integer(forKey: "firstWeekday")
         calendar.minimumDaysInFirstWeek = 4
 
         let dateCapPredicate = NSPredicate(format: "%K <= %@", #keyPath(Transaction.date), Date.now as CVarArg)
@@ -3326,7 +3268,7 @@ class DataController: ObservableObject {
                 let thisWeek = calendar.date(from: dateComponents)!
                 startPredicate = NSPredicate(format: "%K >= %@", #keyPath(Transaction.date), thisWeek as CVarArg)
             } else if type == 3 {
-                let startOfMonth = UserDefaults(suiteName: "group.com.rafaelsoh.dime")!.integer(forKey: "firstDayOfMonth")
+                let startOfMonth = UserDefaults.dime!.integer(forKey: "firstDayOfMonth")
 
                 let thisMonth = getStartOfMonth(startDay: startOfMonth)
                 startPredicate = NSPredicate(format: "%K >= %@", #keyPath(Transaction.date), thisMonth as CVarArg)
@@ -4066,7 +4008,7 @@ class DataController: ObservableObject {
             // calendar initialization
             var calendar = Calendar(identifier: .gregorian)
 
-            calendar.firstWeekday = UserDefaults(suiteName: "group.com.rafaelsoh.dime")!.integer(forKey: "firstWeekday")
+            calendar.firstWeekday = UserDefaults.dime!.integer(forKey: "firstWeekday")
             calendar.minimumDaysInFirstWeek = 4
 
             var dictionary = [Date: Double]()
@@ -4241,7 +4183,7 @@ class DataController: ObservableObject {
 
         var calendar = Calendar(identifier: .gregorian)
 
-        calendar.firstWeekday = UserDefaults(suiteName: "group.com.rafaelsoh.dime")!.integer(forKey: "firstWeekday")
+        calendar.firstWeekday = UserDefaults.dime!.integer(forKey: "firstWeekday")
         calendar.minimumDaysInFirstWeek = 4
 
         let startPredicate = NSPredicate(format: "%K >= %@", #keyPath(Transaction.date), date as CVarArg)
@@ -4365,7 +4307,7 @@ class DataController: ObservableObject {
 
         var calendar = Calendar(identifier: .gregorian)
 
-        calendar.firstWeekday = UserDefaults(suiteName: "group.com.rafaelsoh.dime")!.integer(forKey: "firstWeekday")
+        calendar.firstWeekday = UserDefaults.dime!.integer(forKey: "firstWeekday")
         calendar.minimumDaysInFirstWeek = 4
 
         let endPredicate = NSPredicate(format: "%K < %@", #keyPath(Transaction.date), Date.now as CVarArg)
@@ -4386,7 +4328,7 @@ class DataController: ObservableObject {
 
             startPredicate = NSPredicate(format: "%K >= %@", #keyPath(Transaction.date), startDate as CVarArg)
         case .month:
-            let startOfMonth = UserDefaults(suiteName: "group.com.rafaelsoh.dime")!.integer(forKey: "firstDayOfMonth")
+            let startOfMonth = UserDefaults.dime!.integer(forKey: "firstDayOfMonth")
 
             startDate = getStartOfMonth(startDay: startOfMonth)
 
@@ -4424,7 +4366,7 @@ class DataController: ObservableObject {
 
         var calendar = Calendar(identifier: .gregorian)
 
-        calendar.firstWeekday = UserDefaults(suiteName: "group.com.rafaelsoh.dime")!.integer(forKey: "firstWeekday")
+        calendar.firstWeekday = UserDefaults.dime!.integer(forKey: "firstWeekday")
         calendar.minimumDaysInFirstWeek = 4
 
         switch type {
@@ -4596,7 +4538,7 @@ class DataController: ObservableObject {
     }
 
     private static func bulkDeletionOccurred(from start: Date?, to end: Date?) -> Bool {
-        guard let deletion = UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.object(forKey: lastBulkDeletionKey) as? Date else {
+        guard let deletion = UserDefaults.dime?.object(forKey: lastBulkDeletionKey) as? Date else {
             return false
         }
         if let start, deletion < start {
@@ -4663,12 +4605,12 @@ class DataController: ObservableObject {
                 return now < earlier
             }
         } ?? false
-        let erasedAll = UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.bool(forKey: Self.didEraseAllDataKey) ?? false
+        let erasedAll = UserDefaults.dime?.bool(forKey: Self.didEraseAllDataKey) ?? false
 
         // Emptied: there were transactions at the previous load, more than the person has deleted since, and
         // now there are none. A new install's empty store (about 112 KB with CloudKit's tables) used to trip a
         // file-size check instead (DIME-IOS-1).
-        let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime")
+        let defaults = UserDefaults.dime
         // 2.1.3 kept no count, so the first launch after updating from it compares with the count read from the
         // old file before it was migrated.
         let storedTransactionsAtLastLoad = defaults?.object(forKey: Self.transactionsAtLastLoadKey) as? Int
@@ -4757,7 +4699,7 @@ class DataController: ObservableObject {
             return
         }
 
-        let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime")
+        let defaults = UserDefaults.dime
         guard let atLoad = defaults?.object(forKey: Self.transactionsAtLastLoadKey) as? Int, atLoad >= 10 else {
             return
         }
@@ -4907,7 +4849,7 @@ let lastDayOfMonthStartDay = 31
 
 /// The start-of-month setting: 1 to 28, or `lastDayOfMonthStartDay`. Anything else counts as the 1st.
 func monthStartDaySetting() -> Int {
-    let day = UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.integer(forKey: "firstDayOfMonth") ?? 1
+    let day = UserDefaults.dime?.integer(forKey: "firstDayOfMonth") ?? 1
     return (1 ... lastDayOfMonthStartDay).contains(day) ? day : 1
 }
 
@@ -5956,12 +5898,12 @@ extension DataController {
         // `-demoColourScheme 1|2` shows the demo in light or dark, for screenshots. Without it, the system's.
         let demoArguments = ProcessInfo.processInfo.arguments
         let scheme = demoArguments.firstIndex(of: "-demoColourScheme").flatMap { $0 + 1 < demoArguments.count ? Int(demoArguments[$0 + 1]) : nil } ?? 0
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.set(scheme, forKey: "colourScheme")
+        UserDefaults.dime?.set(scheme, forKey: "colourScheme")
         // `-demoBalances` opens the log header in Balances mode (4), with a card for each account. Without it, Net Total (1).
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.set(demoArguments.contains("-demoBalances") ? 4 : 1, forKey: "logInsightsType")
+        UserDefaults.dime?.set(demoArguments.contains("-demoBalances") ? 4 : 1, forKey: "logInsightsType")
 
         if let currencyCode = DemoLocale.currencyCode {
-            UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.set(currencyCode, forKey: "currency")
+            UserDefaults.dime?.set(currencyCode, forKey: "currency")
         }
 
         func category(_ name: String, _ emoji: String, _ colour: String, income: Bool = false) -> Category {
@@ -6168,7 +6110,7 @@ extension DataController {
         let arguments = ProcessInfo.processInfo.arguments
         if let index = arguments.firstIndex(of: "-insightsAccount"), index + 1 < arguments.count {
             let key = [card, cash, savings, checking, emergency, travel, investments].first { $0.wrappedName == arguments[index + 1] }?.key ?? ""
-            UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.set(key, forKey: "insightsAccount")
+            UserDefaults.dime?.set(key, forKey: "insightsAccount")
         }
     }
 

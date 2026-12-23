@@ -11,7 +11,7 @@ struct SettingsAuthenticationView: View {
 
   @Namespace var animation
 
-  @AppStorage(WidgetPrivacy.key, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime"))
+  @AppStorage(WidgetPrivacy.key, store: UserDefaults.dime)
   var widgetsHideAmounts: Bool = true
 
   var body: some View {

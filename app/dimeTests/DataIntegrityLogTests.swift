@@ -173,7 +173,7 @@ final class DataIntegrityLogTests: XCTestCase {
     }
 
     func testNoICloudAccountAtTheLastCheckPausesMirroring() {
-        let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime")
+        let defaults = UserDefaults.dime
         let key = DataController.lastICloudAccountStatusKey
         let saved = defaults?.object(forKey: key)
         defer { defaults?.set(saved, forKey: key) }

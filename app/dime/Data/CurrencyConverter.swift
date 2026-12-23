@@ -57,6 +57,11 @@ struct MoneyTotal: Equatable {
     var report = ConversionReport()
 }
 
+extension UserDefaults {
+    /// Dime's settings. Upstream keeps them in an app group; this build has none, so they're the app's own.
+    static var dime: UserDefaults? { .standard }
+}
+
 // Converts to the viewer's main currency when amounts are read. Nothing converted is ever stored, and an
 // amount without a known rate is excluded and counted rather than treated as 1:1.
 struct CurrencyConverter {
@@ -89,7 +94,7 @@ struct CurrencyConverter {
     }
 
     /// One instance for the app group. Making a new one for every read was part of what views did on each body.
-    static let appGroupDefaults = UserDefaults(suiteName: appGroup)
+    static let appGroupDefaults = UserDefaults.dime
 
     // Matches the default of every @AppStorage("currency").
     static func mainCurrency(in defaults: UserDefaults?) -> String {

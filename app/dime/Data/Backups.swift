@@ -220,7 +220,7 @@ struct BackupStore {
 
     // Call on the context's queue.
     @discardableResult
-    func write(from context: NSManagedObjectContext, at date: Date = .now, mainCurrency: String? = UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.string(forKey: "currency")) throws -> BackupSummary {
+    func write(from context: NSManagedObjectContext, at date: Date = .now, mainCurrency: String? = UserDefaults.dime?.string(forKey: "currency")) throws -> BackupSummary {
         let categories: [Category] = try context.fetch(Category.fetchRequest())
         let transactionRequest: NSFetchRequest<Transaction> = Transaction.fetchRequest()
         transactionRequest.relationshipKeyPathsForPrefetching = ["category"]
@@ -251,8 +251,8 @@ struct BackupStore {
             accounts: accounts.map {
                 AccountRecord(ref: $0.key, id: $0.id, name: $0.name, order: $0.order, dateCreated: $0.dateCreated, symbol: $0.symbol, kind: $0.kind, targetAmount: $0.targetAmount, targetDate: $0.targetDate, repeatsMonthly: $0.repeatsMonthly, startingBalance: $0.startingBalance, interestRate: $0.interestRate, paymentAmount: $0.paymentAmount, closedAt: $0.closedAt, currencyCode: $0.currencyCode)
             },
-            mainAccountName: UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.string(forKey: MainAccount.nameKey),
-            mainAccountSymbol: UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.string(forKey: MainAccount.symbolKey)
+            mainAccountName: UserDefaults.dime?.string(forKey: MainAccount.nameKey),
+            mainAccountSymbol: UserDefaults.dime?.string(forKey: MainAccount.symbolKey)
         )
 
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -714,7 +714,7 @@ final class BackupManager: ObservableObject {
 
     private let dataController: DataController
     private let store: BackupStore
-    private let defaults = UserDefaults(suiteName: "group.com.rafaelsoh.dime")
+    private let defaults = UserDefaults.dime
     private let logger = Logger(subsystem: "com.rafaelsoh.dime", category: "Backups")
     private var observer: NSObjectProtocol?
     private var observers: [NSObjectProtocol] = []

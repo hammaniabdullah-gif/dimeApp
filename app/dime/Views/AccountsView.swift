@@ -464,7 +464,7 @@ enum AccountsIntro {
     private static let seenKey = "accountsIntroSeen3"
 
     private static var defaults: UserDefaults {
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime") ?? .standard
+        UserDefaults.dime ?? .standard
     }
 
     static var isSeen: Bool {
@@ -555,8 +555,8 @@ struct AccountsView: View {
     @FetchRequest(sortDescriptors: [SortDescriptor(\.order), SortDescriptor(\.dateCreated)], predicate: AccountKind.everyday.predicate) private var accounts: FetchedResults<Account>
 
     /// Redraws Main's row when it's renamed or given another icon, here or on another device.
-    @AppStorage(MainAccount.nameKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var mainName = ""
-    @AppStorage(MainAccount.symbolKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var mainSymbol = ""
+    @AppStorage(MainAccount.nameKey, store: UserDefaults.dime) private var mainName = ""
+    @AppStorage(MainAccount.symbolKey, store: UserDefaults.dime) private var mainSymbol = ""
 
     @State private var isReordering = false
     @State private var editing: AccountEditorSheet.Target?
@@ -1268,8 +1268,8 @@ struct AccountPickerSheet: View {
     @FetchRequest(sortDescriptors: [SortDescriptor(\.order), SortDescriptor(\.dateCreated)]) private var accounts: FetchedResults<Account>
     /// Each account's balance, worked out off the main thread. Nil until the first load.
     @State private var loadedBalances: [String: MoneyTotal]?
-    @AppStorage(MainAccount.nameKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var mainName = ""
-    @AppStorage(MainAccount.symbolKey, store: UserDefaults(suiteName: "group.com.rafaelsoh.dime")) private var mainSymbol = ""
+    @AppStorage(MainAccount.nameKey, store: UserDefaults.dime) private var mainName = ""
+    @AppStorage(MainAccount.symbolKey, store: UserDefaults.dime) private var mainSymbol = ""
     @AppStorage("showCents", store: CurrencyConverter.appGroupDefaults) private var showCents = true
 
     @State private var showEditAccounts = false

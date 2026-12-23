@@ -15,7 +15,7 @@ struct CurrencyPickerSheet: View {
     private let currencies = Currency.allCurrencies
 
     private var pinnedCodes: [String] {
-        let recent = CurrencyPreferences.recentCurrencies(in: UserDefaults(suiteName: CurrencyConverter.appGroup))
+        let recent = CurrencyPreferences.recentCurrencies(in: UserDefaults.dime)
         let known = Set(currencies.map(\.code))
         return CurrencyPreferences.pickerOrder(codes: [], recent: recent, mainCurrency: mainCurrency).filter { known.contains($0) }
     }

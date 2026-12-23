@@ -41,9 +41,6 @@ struct dimeApp: App {
     }
 
     init() {
-        // Before the store opens, so a migration failure is reported with the crash that follows it.
-        SentryBootstrap.start()
-
         // Read when the store fails to open, so the report says whether the device was still locked.
         DataController.isProtectedDataAvailable = { UIApplication.shared.isProtectedDataAvailable }
 
@@ -64,7 +61,7 @@ struct dimeApp: App {
         // Launch with `-appFont <AppFont raw value>`, e.g. `-appFont 1` for Allo, `-appFont 0` for SF Pro Rounded.
         let arguments = ProcessInfo.processInfo.arguments
         if let index = arguments.firstIndex(of: "-appFont"), index + 1 < arguments.count, let font = Int(arguments[index + 1]) {
-            UserDefaults(suiteName: "group.com.rafaelsoh.dime")?.set(font, forKey: AppFont.storageKey)
+            UserDefaults.dime?.set(font, forKey: AppFont.storageKey)
         }
         #endif
 

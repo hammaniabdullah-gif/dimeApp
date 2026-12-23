@@ -433,7 +433,7 @@ enum SavingsReminders {
     static let storageKey = "savingsReminderDays"
 
     private static var defaults: UserDefaults? {
-        UserDefaults(suiteName: "group.com.rafaelsoh.dime")
+        UserDefaults.dime
     }
 
     static func all() -> [String: Int] {
